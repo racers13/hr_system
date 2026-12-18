@@ -12,6 +12,7 @@ from src.parsers.html import parse_listing, parse_detail
 from src.filters.eligibility import evaluate
 from src.scoring.score import score
 from src.storage.output import deduplicate, write_run
+from src.storage.history import update_history
 
 
 def read_yaml(path: str):
@@ -58,6 +59,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         settings.get("max_retries", 2),
     )
     records = []
+    checked_vacancies = []
     stats = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "pages_requested": 0, "pages_parsed": 0, "cards_found": 0,
@@ -144,6 +146,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                     vacancy["exclusion_reasons"] = reasons
                     vacancy.update(eligibility_meta)
                     vacancy.update(score(vacancy, criteria, eligibility_meta))
+                    checked_vacancies.append(vacancy)
 
                     if not eligible:
                         for reason in reasons:
@@ -166,6 +169,12 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
 
         stats.setdefault("sources", {})[source["name"]] = vars(source_stats)
 
+    history_stats = update_history(
+        checked_vacancies,
+        settings.get("history_file", "data/history.json"),
+        int(settings.get("history_retention_days", 45)),
+    )
+    stats["history"] = history_stats
     records, duplicate_count = deduplicate(records)
     stats["duplicates"] = duplicate_count
     stats["eligible_after_deduplication"] = len(records)
