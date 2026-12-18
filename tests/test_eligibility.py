@@ -60,3 +60,36 @@ def test_experience_below_minimum_is_rejected():
     }, criteria())
     assert not ok
     assert "experience_below_minimum" in reasons
+
+
+
+def test_upper_only_salary_at_floor_is_accepted():
+    ok, reasons, meta = evaluate({
+        "title": "Data Lead",
+        "description": "Удалённо",
+        "salary_raw": "до 250 000 руб.",
+    }, criteria())
+    assert ok
+    assert reasons == []
+    assert meta["salary_min_rub"] is None
+    assert meta["salary_max_rub"] == 250000
+
+
+def test_salary_range_starting_below_floor_is_rejected():
+    ok, reasons, _ = evaluate({
+        "title": "Data Lead",
+        "description": "Удалённо",
+        "salary_raw": "от 180 000 до 250 000 руб.",
+    }, criteria())
+    assert not ok
+    assert "salary_below_floor" in reasons
+
+
+def test_upper_only_salary_below_floor_is_rejected():
+    ok, reasons, _ = evaluate({
+        "title": "Data Lead",
+        "description": "Удалённо",
+        "salary_raw": "до 190 000 руб.",
+    }, criteria())
+    assert not ok
+    assert "salary_below_floor" in reasons
