@@ -97,4 +97,40 @@ def parse_detail(html: str, url: str) -> dict[str, Any]:
         data["location_raw"] = _text(soup.select_one('[data-qa*="vacancy-view-location"], [class*="location"]'))
     data["page_title"] = _text(soup.title)
     data["html_text"] = _text(soup)
+    searchable_text = " ".join(str(data.get(k) or "") for k in ("description", "html_text", "location_raw"))
+    low_text = searchable_text.lower().replace("ё", "е")
+    closed_markers = (
+        "вакансия закрыта", "вакансия больше не актуальна",
+        "работодатель завершил подбор", "вакансия архивирована",
+        "отклики на вакансию больше не принимаются",
+        "this job is no longer available", "job is closed",
+    )
+    if any(marker in low_text for marker in closed_markers):
+        data["active_status"] = "inactive"
+    elif soup.select_one('[data-qa*="vacancy-response-link"], [data-qa*="vacancy-response-button"]'):
+        data["active_status"] = "active"
+    elif data.get("valid_through"):
+        try:
+            from datetime import datetime, timezone
+            deadline = datetime.fromisoformat(str(data["valid_through"]).replace("Z", "+00:00"))
+            if deadline.tzinfo is None:
+                deadline = deadline.replace(tzinfo=timezone.utc)
+            data["active_status"] = "active" if deadline > datetime.now(timezone.utc) else "inactive"
+        except (TypeError, ValueError):
+            data["active_status"] = "unknown"
+    else:
+        data["active_status"] = "unknown"
+
+    geo_patterns = (
+        r"[^.!?;]{0,100}(?:только|исключительно)\\s+(?:для|из|по)\\s+[^.!?;]{2,100}",
+        r"[^.!?;]{0,100}(?:работать|работа)\\s+из\\s+[^.!?;]{2,100}",
+        r"[^.!?;]{0,100}(?:гражданство|резидентство|часовой пояс)\\s*[^.!?;]{0,100}",
+    )
+    data["geo_constraints"] = []
+    for pattern in geo_patterns:
+        for match in re.finditer(pattern, searchable_text, flags=re.I):
+            constraint = " ".join(match.group(0).split()).strip(" -")
+            if constraint and constraint not in data["geo_constraints"]:
+                data["geo_constraints"].append(constraint)
+    data["geo_constraints"] = data["geo_constraints"][:10]
     return data
