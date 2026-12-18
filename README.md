@@ -1,59 +1,35 @@
 # HR System — Vacancy Collector
 
-Python project for collecting vacancy listings from HTML pages, normalizing vacancy records, applying mandatory filters, scoring fit, deduplicating results, and producing CSV/JSON reports.
+HTML-first vacancy discovery and analysis for HH.ru. The collector does not attempt to bypass CAPTCHAs, authentication, rate limits, or access controls.
 
-## Architecture
+## Daily catalogue workflow
 
-HTML-first; no vacancy API dependency. Collectors load configured search URLs, parse HTML, paginate within configured limits, collect vacancy links, and fetch full vacancy pages. The collector does not attempt to bypass CAPTCHAs, authentication, rate limits, or access controls. If a source returns a challenge or blocking response, that source is marked incomplete with a diagnostic.
+The dedicated GitHub Actions workflow **Daily HH catalogue and title-first discovery**:
 
-## Features
+1. Downloads and archives the HTML of all configured HH search-result pages (Remote and Hybrid).
+2. Extracts vacancy IDs and compares them locally with the permanent ID registry at data/catalog/registry.json.
+3. On the first run, establishes a baseline: all visible IDs are saved and marked as already catalogued; no detail pages are downloaded.
+4. On subsequent runs, only previously unseen IDs are checked against config/title_filters.yml.
+5. Only matching new titles have their vacancy detail page downloaded and parsed.
+6. Successfully rejected titles are remembered and skipped on future runs. Temporary detail-download failures are marked detail_pending and retried.
+7. Registry metadata is committed to Git. Raw listing HTML and run outputs are uploaded as expiring GitHub Actions artifacts.
 
-- Configurable search URLs and pagination.
-- HTML parsing with JSON-LD and DOM fallbacks.
-- Full vacancy-page retrieval and extraction.
-- Mandatory filters: salary (200,000 RUB floor when stated), experience, remote/hybrid format, geography, active status.
-- Weighted fit score: hard skills 30%, domain 15%, role 20%, management 15%, salary 10%, format 10%.
-- Deduplication by vacancy ID, then URL, then normalized title + company.
-- CSV and JSON output plus run coverage statistics.
-- GitHub Actions scheduled workflow and manual dispatch.
+Title groups include Russian and English analytics, data, pricing, project, product, AI and automation roles. CEO/CPO/Head/Director/Lead titles require relevant stack context; a bare CEO or CPO title is not enough.
 
-## Quick start
+The scan is capped at 30 pages per search link (up to 3,000 cards per link at 100 cards per page). It stops earlier when a page is empty or has fewer than 100 parsed cards. Coverage remains unverified until real HH pagination totals are validated.
 
-Python 3.11+
+The first run is a baseline. Run it once before expecting a new-vacancy pool on the next day. Scheduled time is 06:00 Moscow (GitHub may delay scheduled workflows).
 
-```bash
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python -m src.main --config config/settings.yml
-```
+## Run locally
 
-Set source search URLs in `config/sources.yml`. The HH.ru seed URL supplied by the user is preserved there. Add other search segments as separate URLs. HireHi URLs are configurable in the same file.
+    pip install -r requirements.txt
+    python -m src.catalog_pipeline --config config/settings.yml
 
-## Reports
+## Daily output
 
-Each run creates a timestamped directory under `data/runs/`:
-- `vacancies.json`
-- `vacancies.csv`
-- `run_stats.json`
+- raw_search/*.html — downloaded search pages.
+- new_title_matches.json and new_title_matches.csv — full detail data for new titles matching the configured role groups.
+- run_stats.json — page coverage and processing counts.
+- data/catalog/registry.json — permanent vacancy ID registry.
 
-Runtime data is ignored by Git. GitHub Actions uploads reports as artifacts; ephemeral runner files are not treated as permanent storage.
-
-## Coverage and reliability
-
-A run records requested/parsed pages, cards found, details fetched, exclusions, duplicates, and coverage warnings. Incomplete pagination or source blocking must be reported as incomplete, never as a complete catalogue scan. Requests use a conservative delay and bounded retries.
-
-## Structure
-
-```text
-config/                 source URLs and candidate criteria
-src/collectors/         HTML fetchers and pagination
-src/parsers/            listing and detail parsers
-src/filters/            mandatory eligibility checks
-src/scoring/            weighted candidate fit scoring
-src/storage/            deduplication and run output
-src/reports/            CSV/JSON reports
-tests/                  parser and scoring tests
-.github/workflows/      scheduled and test workflows
-```
+The original full collector remains available via python -m src.main --config config/settings.yml.

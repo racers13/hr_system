@@ -1,4 +1,4 @@
-# HH.ru search seeds. Each source is run independently; URLs are preserved as supplied.
+# HH.ru search seeds. Each source is scanned independently.
 sources:
   - name: hhru_remote_seed
     platform: hh
@@ -11,9 +11,8 @@ sources:
     pagination:
       page_parameter: page
       start_page: 0
-      max_pages: 1
+      max_pages: 30
     delay_seconds: 3.0
-
   - name: hhru_hybrid_seed
     platform: hh
     work_format: hybrid
@@ -25,10 +24,8 @@ sources:
     pagination:
       page_parameter: page
       start_page: 0
-      max_pages: 1
+      max_pages: 30
     delay_seconds: 3.0
-
-  # HireHi remains disabled until bounded live diagnostics validate access and coverage.
   - name: hirehi_html
     platform: hirehi
     enabled: false

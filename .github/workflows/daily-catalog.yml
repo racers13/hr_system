@@ -1,0 +1,49 @@
+name: Daily HH catalogue and title-first discovery
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Maximum listing pages per search link"
+        required: true
+        default: "30"
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: hh-daily-catalog
+  cancel-in-progress: false
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download listings, compare IDs and process new matching titles
+        run: python -m src.catalog_pipeline --config config/settings.yml --max-pages "${{ inputs.max_pages || '30' }}"
+      - name: Persist permanent vacancy ID registry
+        if: always()
+        run: |
+          if [ -f data/catalog/registry.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f data/catalog/registry.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Update permanent vacancy ID catalogue [skip ci]"
+              git push
+            fi
+          fi
+      - name: Upload raw listing HTML and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hh-catalogue-${{ github.run_number }}
+          path: data/catalog/runs/
+          if-no-files-found: warn
+          retention-days: 14
