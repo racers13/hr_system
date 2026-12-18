@@ -69,6 +69,7 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
         page_count = max_pages or int(pagination.get("max_pages", 30))
         delay = float(source.get("delay_seconds", 3))
         for search_url in source.get("search_urls", []):
+            seen_in_search: set[str] = set()
             for page in range(page_start, page_start + page_count):
                 page_url = client.with_page(search_url, pagination.get("page_parameter", "page"), page)
                 fetched = client.get(page_url, delay=delay)
@@ -83,12 +84,12 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
                 stats["cards_found"] += len(cards)
                 if not cards:
                     break
-                page_ids = 0
+                page_ids: set[str] = set()
                 for card in cards:
                     vid = vacancy_id(card.get("url", ""))
                     if not vid:
                         continue
-                    page_ids += 1
+                    page_ids.add(vid)
                     item = scan.setdefault(vid, {
                         "vacancy_id": vid, "url": card["url"], "title": card.get("title"),
                         "search_formats": [], "search_urls": [],
@@ -97,8 +98,12 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
                         item["search_formats"].append(source["work_format"])
                     if page_url not in item["search_urls"]:
                         item["search_urls"].append(page_url)
-                if len(cards) < 100 or page_ids == 0:
+                # Do not infer the final page from card count: HH can return
+                # fewer than 100 cards per page. Stop only on an empty page,
+                # a page without vacancy IDs, or a repeated page with no new IDs.
+                if not page_ids or page_ids.issubset(seen_in_search):
                     break
+                seen_in_search.update(page_ids)
 
     stats["unique_ids_in_scan"] = len(scan)
     new_items: list[dict[str, Any]] = []
