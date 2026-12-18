@@ -1,22 +1,12 @@
+from pathlib import Path
+
+import yaml
+
 from src.title_filter import match_vacancy_title
 
 
-CONFIG = {
-    "include_any": [
-        "аналитик", "аналитика", "ценообраз", "project manager",
-        "program manager", "руководитель проекта", "менеджер проектов",
-        "analyst", "pric", "data", "ai", "ml", "product manager",
-        "product owner", "менеджер по продукту", "crm",
-    ],
-    "executive_titles": ["ceo", "cpo", "head of", "директор", "lead"],
-    "executive_context": [
-        "analytics", "аналит", "data", "pricing", "ценообраз", "ai",
-        "product", "продукт", "automation", "bi", "project", "проект",
-    ],
-    "exclude_any": [
-        "junior", "intern", "младший", "стажер", "стажёр", "проектировщик",
-    ],
-}
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config" / "title_filters.yml"
+CONFIG = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
 
 
 def test_russian_analyst_title():
@@ -35,6 +25,7 @@ def test_pricing_prefix_matches_price_and_pric_variants():
 
 def test_project_manager_titles_match_but_project_sales_do_not():
     assert match_vacancy_title("IT Project Manager", CONFIG)[0]
+    assert match_vacancy_title("Руководитель проекта", CONFIG)[0]
     assert match_vacancy_title("Руководитель проектов", CONFIG)[0]
     assert match_vacancy_title("Менеджер проектов", CONFIG)[0]
     assert not match_vacancy_title("Менеджер по проектным продажам", CONFIG)[0]
