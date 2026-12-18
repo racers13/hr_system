@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import json
+import re
+from typing import Any
+from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+
+def _text(node) -> str | None:
+    if not node:
+        return None
+    value = " ".join(node.get_text(" ", strip=True).split())
+    return value or None
+
+
+def _jsonld_objects(soup: BeautifulSoup) -> list[dict[str, Any]]:
+    found = []
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            payload = json.loads(script.string or script.get_text())
+        except (json.JSONDecodeError, TypeError):
+            continue
+        nodes = payload if isinstance(payload, list) else [payload]
+        for node in nodes:
+            if isinstance(node, dict) and node.get("@type"):
+                found.append(node)
+            if isinstance(node, dict) and isinstance(node.get("@graph"), list):
+                found.extend(x for x in node["@graph"] if isinstance(x, dict))
+    return found
+
+
+def parse_listing(html: str, base_url: str) -> list[dict[str, Any]]:
+    soup = BeautifulSoup(html, "lxml")
+    records: dict[str, dict[str, Any]] = {}
+
+    # Generic anchor extraction first; source-specific selectors can be added
+    # without changing the collector contract.
+    for anchor in soup.select('a[href]'):
+        href = urljoin(base_url, anchor.get("href", ""))
+        title = _text(anchor)
+        if not title or len(title) < 3:
+            continue
+        if not re.search(r"/vacancy/|/job/|/jobs?/", href, re.I):
+            continue
+        key = href.split("?")[0].rstrip("/")
+        records[key] = {"url": key, "title": title, "source_url": base_url}
+
+    # JSON-LD may expose JobPosting objects not linked through obvious selectors.
+    for item in _jsonld_objects(soup):
+        if item.get("@type") not in ("JobPosting", ["JobPosting"]):
+            continue
+        url = urljoin(base_url, item.get("url", ""))
+        if url:
+            key = url.split("?")[0].rstrip("/")
+            records.setdefault(key, {
+                "url": key,
+                "title": item.get("title"),
+                "company": (item.get("hiringOrganization") or {}).get("name") if isinstance(item.get("hiringOrganization"), dict) else None,
+                "description": item.get("description"),
+                "source_url": base_url,
+            })
+    return list(records.values())
+
+
+def parse_detail(html: str, url: str) -> dict[str, Any]:
+    soup = BeautifulSoup(html, "lxml")
+    data: dict[str, Any] = {"url": url}
+    for item in _jsonld_objects(soup):
+        if item.get("@type") in ("JobPosting", ["JobPosting"]):
+            org = item.get("hiringOrganization")
+            location = item.get("jobLocation")
+            data.update({
+                "title": item.get("title"),
+                "description": BeautifulSoup(item.get("description", ""), "lxml").get_text(" ", strip=True),
+                "company": org.get("name") if isinstance(org, dict) else None,
+                "date_posted": item.get("datePosted"),
+                "valid_through": item.get("validThrough"),
+                "employment_type": item.get("employmentType"),
+                "salary_raw": item.get("baseSalary"),
+                "location_raw": location,
+                "experience_raw": item.get("experienceRequirements"),
+            })
+            break
+
+    if not data.get("title"):
+        data["title"] = _text(soup.select_one("h1"))
+    if not data.get("description"):
+        main = soup.select_one("main") or soup.body
+        data["description"] = _text(main) if main else _text(soup)
+    if not data.get("company"):
+        data["company"] = _text(soup.select_one('[data-qa*="vacancy-company"], [class*="company"]'))
+    if not data.get("salary_raw"):
+        data["salary_raw"] = _text(soup.select_one('[data-qa*="vacancy-salary"], [class*="salary"]'))
+    if not data.get("location_raw"):
+        data["location_raw"] = _text(soup.select_one('[data-qa*="vacancy-view-location"], [class*="location"]'))
+    data["page_title"] = _text(soup.title)
+    data["html_text"] = _text(soup)
+    return data
