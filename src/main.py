@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
+
 import yaml
 
 from src.collectors.html import HtmlClient, SourceStats
@@ -26,8 +27,10 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "started_at": datetime.now(timezone.utc).isoformat(),
         "pages_requested": 0, "pages_parsed": 0, "cards_found": 0,
         "detail_pages_requested": 0, "detail_pages_fetched": 0,
-        "blocked_sources": [], "errors": [], "duplicates": 0,
-        "eligible_before_scoring": 0, "cards_checked": 0,\n        "exclusion_counts": {}, "excluded_vacancies": [], "below_threshold_count": 0,\n        "coverage": "incomplete",
+        "cards_checked": 0, "eligible_before_scoring": 0,
+        "below_threshold_count": 0, "exclusion_counts": {},
+        "excluded_vacancies": [], "blocked_sources": [], "errors": [],
+        "duplicates": 0, "coverage": "incomplete",
     }
 
     for source in source_config["sources"]:
@@ -36,6 +39,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         pagination = source["pagination"]
         delay = float(source.get("delay_seconds", 3))
         source_stats = SourceStats(source=source["name"])
+
         for search_url in source.get("search_urls", []):
             page_limit = min(max_pages or pagination["max_pages"], pagination["max_pages"])
             for page in range(pagination["start_page"], pagination["start_page"] + page_limit):
@@ -43,19 +47,27 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                 fetched = client.get(url, delay=delay)
                 stats["pages_requested"] += 1
                 source_stats.pages_requested += 1
+
                 if fetched.error or fetched.blocked or fetched.status_code is None:
-                    message = fetched.error or "Access challenge / request limit"
-                    stats["errors"].append({"source": source["name"], "url": url, "status": fetched.status_code, "error": message})
+                    stats["errors"].append({
+                        "source": source["name"], "url": url,
+                        "status": fetched.status_code,
+                        "error": fetched.error or "Access challenge / request limit",
+                    })
                     if fetched.blocked:
                         stats["blocked_sources"].append(source["name"])
                     break
+
                 stats["pages_parsed"] += 1
                 source_stats.pages_parsed += 1
                 cards = parse_listing(fetched.html, url)
                 stats["cards_found"] += len(cards)
                 source_stats.cards_found += len(cards)
                 if not cards:
-                    stats["errors"].append({"source": source["name"], "url": url, "error": "No vacancy links parsed; HTML structure needs inspection"})
+                    stats["errors"].append({
+                        "source": source["name"], "url": url,
+                        "error": "No vacancy links parsed; HTML structure needs inspection",
+                    })
                     break
 
                 for card in cards:
@@ -66,20 +78,43 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                     source_stats.detail_pages_requested += 1
                     detail_result = client.get(detail_url, delay=delay)
                     if detail_result.error or detail_result.blocked or detail_result.status_code is None:
-                        stats["errors"].append({"source": source["name"], "url": detail_url, "error": detail_result.error or "Detail page blocked"})
+                        stats["errors"].append({
+                            "source": source["name"], "url": detail_url,
+                            "error": detail_result.error or "Detail page blocked",
+                        })
                         continue
+
                     stats["detail_pages_fetched"] += 1
                     source_stats.detail_pages_fetched += 1
                     vacancy = parse_detail(detail_result.html, detail_url)
                     vacancy = {**card, **{k: v for k, v in vacancy.items() if v}}
                     vacancy["source"] = source["platform"]
+
+                    stats["cards_checked"] += 1
                     eligible, reasons, eligibility_meta = evaluate(vacancy, criteria)
                     vacancy["mandatory_pass"] = eligible
                     vacancy["exclusion_reasons"] = reasons
                     vacancy.update(eligibility_meta)
                     vacancy.update(score(vacancy, criteria, eligibility_meta))
-                    if eligible and vacancy["recommendation"] != "below_threshold":
-                        records.append(vacancy)
+
+                    if not eligible:
+                        for reason in reasons:
+                            stats["exclusion_counts"][reason] = stats["exclusion_counts"].get(reason, 0) + 1
+                        stats["excluded_vacancies"].append({
+                            "title": vacancy.get("title"), "company": vacancy.get("company"),
+                            "url": vacancy.get("url"), "reasons": reasons,
+                        })
+                    else:
+                        stats["eligible_before_scoring"] += 1
+                        if vacancy["recommendation"] == "below_threshold":
+                            stats["below_threshold_count"] += 1
+                            stats["excluded_vacancies"].append({
+                                "title": vacancy.get("title"), "company": vacancy.get("company"),
+                                "url": vacancy.get("url"), "reason": "score_below_60",
+                                "score": vacancy.get("score"),
+                            })
+                        else:
+                            records.append(vacancy)
 
         stats.setdefault("sources", {})[source["name"]] = vars(source_stats)
 
@@ -92,9 +127,11 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "Source pagination totals and selectors must be validated before claiming completeness."
     )
     output = write_run(records, stats, settings["output_dir"])
-    print(f"Coverage={stats['coverage']} | pages={stats['pages_parsed']}/{stats['pages_requested']} "
-          f"| cards={stats['cards_found']} | details={stats['detail_pages_fetched']}/{stats['detail_pages_requested']} "
-          f"| recommendations={len(records)} | report={output}")
+    print(
+        f"Coverage={stats['coverage']} | pages={stats['pages_parsed']}/{stats['pages_requested']} "
+        f"| cards={stats['cards_found']} | details={stats['detail_pages_fetched']}/{stats['detail_pages_requested']} "
+        f"| checked={stats['cards_checked']} | recommendations={len(records)} | report={output}"
+    )
 
 
 if __name__ == "__main__":
