@@ -1,6 +1,8 @@
 candidate:
   experience_years: 6
-  salary_floor_rub: 200000
+  salary_floor_rub: 180000
+  salary_target_rub: 200000
+  salary_reference_ceiling_rub: 250000
   allow_salary_unspecified: true
   allow_hybrid: true
   allowed_formats: [remote, hybrid]

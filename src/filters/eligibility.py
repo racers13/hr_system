@@ -34,17 +34,17 @@ def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
             return None, None
 
     text = _plain(value).lower().replace(chr(160), " ").replace("ё", "е")
-    if not text:
+    if not text or re.search(r"\b(usd|eur|gbp|kzt|byn|доллар|евро|тенге)\b", text):
         return None, None
-    if re.search(r"\b(usd|eur|gbp|kzt|byn|доллар|евро|тенге)\b", text):
-        return None, None
-    nums = [int(x.replace(" ", "")) for x in re.findall(r"\d[\d ]{2,}", text)]
+    nums = [int(re.sub(r"\s+", "", x)) for x in re.findall(r"\d[\d\s]{2,}", text)]
     nums = [n for n in nums if 10000 <= n <= 100000000]
     if not nums:
         return None, None
     if re.search(r"\bдо\b", text) and not re.search(r"\bот\b", text):
         return None, max(nums)
-    return min(nums), max(nums)
+    if re.search(r"\bот\b", text) and not re.search(r"\bдо\b", text):
+        return min(nums), None
+    return min(nums), max(nums) if len(nums) > 1 else min(nums)
 
 
 def classify_format(text: str) -> str | None:
@@ -62,8 +62,9 @@ def _experience_min(text: str) -> int | None:
     low = text.lower().replace("ё", "е")
     patterns = (
         r"(?:опыт\s+работы\s*)?(?:не менее|от)\s*(\d+)\s*(?:до\s*(\d+)\s*)?(?:лет|года|год)",
-        r"(\d+)\s*[-–]\s*(\d+)\s*(?:лет|года|год)",
+        r"(\d+)\s*[-–—]\s*(\d+)\s*(?:лет|года|год)",
         r"(\d+)\s*\+\s*(?:лет|года|год)",
+        r"(\d+)\s*(?:лет|года|год)\s+опыта",
     )
     for pattern in patterns:
         match = re.search(pattern, low)
@@ -80,23 +81,26 @@ def evaluate(
 ) -> tuple[bool, list[str], dict[str, Any]]:
     candidate = criteria.get("candidate", {})
     reasons: list[str] = []
-    if candidate.get("require_confirmed_active", True):
-        status = vacancy.get("active_status", "unknown")
-        if status != "active":
-            reasons.append("vacancy_inactive" if status == "inactive" else "vacancy_status_unconfirmed")
-    body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw", "geo_constraints", "work_format_raw", "country_raw"))
+    status = vacancy.get("active_status", "unknown")
+    if candidate.get("require_confirmed_active", True) and status != "active":
+        reasons.append("vacancy_inactive" if status == "inactive" else "vacancy_status_unconfirmed")
 
+    body = " ".join(_plain(vacancy.get(k)) for k in (
+        "title", "description", "location_raw", "experience_raw", "salary_raw",
+        "geo_constraints", "work_format_raw", "country_raw",
+    ))
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
-    floor = int(candidate.get("salary_floor_rub", 200000))
-    if salary_min is None:
-        if salary_max is not None and salary_max < floor:
+    floor = int(candidate.get("salary_floor_rub", 180000))
+    if salary_min is None and salary_max is not None:
+        if salary_max < floor:
             reasons.append("salary_below_floor")
-        elif salary_max is None and not candidate.get("allow_salary_unspecified", True):
-            reasons.append("salary_not_specified")
-    elif salary_min < floor:
+    elif salary_min is not None and salary_min < floor:
         reasons.append("salary_below_floor")
+    elif salary_min is None and salary_max is None and not candidate.get("allow_salary_unspecified", True):
+        reasons.append("salary_not_specified")
 
-    fmt = classify_format(body) if check_format else source_format
+    content_format = classify_format(body) if check_format else None
+    fmt = content_format or source_format
     if check_format:
         allowed = set(candidate.get("allowed_formats", ["remote", "hybrid"]))
         if fmt is not None and fmt not in allowed:
@@ -105,17 +109,17 @@ def evaluate(
             reasons.append("work_format_not_confirmed")
 
     experience = _experience_min(body)
-    if experience is not None:
-        if experience < int(candidate.get("minimum_experience_years", 3)):
-            reasons.append("experience_below_minimum")
-        if experience > int(candidate.get("maximum_experience_years", 6)):
-            reasons.append("experience_above_candidate_range")
+    # The candidate has six years of experience: a lower requirement is not a disqualifier.
+    if experience is not None and experience > int(candidate.get("maximum_experience_years", 6)):
+        reasons.append("experience_above_candidate_range")
 
     return not reasons, reasons, {
         "salary_min_rub": salary_min,
         "salary_max_rub": salary_max,
+        "salary_floor_rub": floor,
         "work_format": fmt,
+        "work_format_evidence": "vacancy_text" if content_format else ("search_filter" if source_format else "unknown"),
         "experience_min_years": experience,
-        "active_status": vacancy.get("active_status", "unknown"),
+        "active_status": status,
         "geo_constraints": vacancy.get("geo_constraints", []),
     }

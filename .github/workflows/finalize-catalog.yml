@@ -1,0 +1,43 @@
+name: Finalize and score vacancy catalogue
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: hh-daily-catalog
+  cancel-in-progress: false
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run unit tests
+        run: pytest -q
+      - name: Re-fetch, normalize, evaluate and score existing candidates
+        run: python -m src.finalize_catalog --config config/settings.yml
+      - name: Persist catalogue state
+        if: always()
+        run: |
+          if [ -f data/catalog/registry.json ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f data/catalog/registry.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Finalize and score vacancy catalogue [skip ci]"
+              git push
+            fi
+          fi
+      - name: Upload final vacancy reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hh-finalized-vacancies
+          path: data/catalog/runs/*_finalized/
+          if-no-files-found: warn
+          retention-days: 30
