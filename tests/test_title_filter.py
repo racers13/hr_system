@@ -3,13 +3,15 @@ from src.title_filter import match_vacancy_title
 
 CONFIG = {
     "include_any": [
-        "аналитик", "аналитика", "цен", "проект", "analyst", "pric",
-        "project", "data", "ai", "ml", "product",
+        "аналитик", "аналитика", "ценообраз", "project manager",
+        "program manager", "руководитель проекта", "менеджер проектов",
+        "analyst", "pric", "data", "ai", "ml", "product manager",
+        "product owner", "менеджер по продукту", "crm",
     ],
     "executive_titles": ["ceo", "cpo", "head of", "директор", "lead"],
     "executive_context": [
-        "analytics", "аналит", "data", "pricing", "цен", "ai",
-        "product", "продукт", "automation", "bi",
+        "analytics", "аналит", "data", "pricing", "ценообраз", "ai",
+        "product", "продукт", "automation", "bi", "project", "проект",
     ],
     "exclude_any": [
         "junior", "intern", "младший", "стажер", "стажёр", "проектировщик",
@@ -28,11 +30,14 @@ def test_english_analyst_title():
 def test_pricing_prefix_matches_price_and_pric_variants():
     assert match_vacancy_title("Pricing Manager", CONFIG)[0]
     assert match_vacancy_title("Price Strategy Lead", CONFIG)[0]
+    assert match_vacancy_title("Заместитель начальника управления по ценообразованию", CONFIG)[0]
 
 
-def test_project_titles():
+def test_project_manager_titles_match_but_project_sales_do_not():
     assert match_vacancy_title("IT Project Manager", CONFIG)[0]
     assert match_vacancy_title("Руководитель проектов", CONFIG)[0]
+    assert match_vacancy_title("Менеджер проектов", CONFIG)[0]
+    assert not match_vacancy_title("Менеджер по проектным продажам", CONFIG)[0]
 
 
 def test_ceo_cpo_need_relevant_stack_context():
@@ -54,7 +59,9 @@ def test_junior_and_intern_exclusion():
 
 def test_short_tokens_do_not_match_inside_other_words():
     assert not match_vacancy_title("Financial Manager (fashion retail)", CONFIG)[0]
-    assert not match_vacancy_title("Retail Operations Lead", CONFIG)[0]
+    assert not match_vacancy_title("Оператор call-центра", CONFIG)[0]
+    assert not match_vacancy_title("Промоутер страховых продуктов", CONFIG)[0]
+    assert not match_vacancy_title("Менеджер по продажам образовательных продуктов", CONFIG)[0]
     assert match_vacancy_title("AI Product Lead", CONFIG)[0]
     assert match_vacancy_title("ML Product Manager", CONFIG)[0]
 
@@ -64,6 +71,11 @@ def test_engineering_project_designer_is_rejected():
     assert not match_vacancy_title("Ведущий инженер-проектировщик", CONFIG)[0]
 
 
+def test_relevant_product_roles_are_retained():
+    assert match_vacancy_title("Product Manager", CONFIG)[0]
+    assert match_vacancy_title("Продуктовый аналитик", CONFIG)[0]
+    assert match_vacancy_title("Менеджер по продукту", CONFIG)[0]
+
+
 def test_relevant_ai_and_product_roles_are_retained():
     assert match_vacancy_title("AI & Technology Transformation Lead", CONFIG)[0]
-    assert match_vacancy_title("Product Manager", CONFIG)[0]

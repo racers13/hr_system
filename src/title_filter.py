@@ -12,8 +12,8 @@ def _contains(value: str, term: str) -> bool:
     term = _norm(term)
     if not term:
         return False
-    # Short English abbreviations and "data" must be standalone tokens.
-    if term in {"ai", "ml", "bi", "data"}:
+    # Short or overloaded English terms must be standalone tokens.
+    if term in {"ai", "ml", "bi", "data", "product", "project", "crm", "llm"}:
         return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", value))
     return term in value
 
