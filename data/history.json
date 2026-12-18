@@ -3,8 +3,8 @@
   "vacancies": {
     "id:140647748": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "seen_count": 2,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 3,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140647748",
       "title": "Администратор переписок в онлайн-фотостудию",
@@ -1403,8 +1403,8 @@
     },
     "id:140630231": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140630231",
       "title": "Категорийный менеджер-аналитик маркетплейсов / Товарный аналитик маркетплейсов",
@@ -1463,8 +1463,8 @@
     },
     "id:140631382": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140631382",
       "title": "Консультант/Аналитик 1С (outstaff)",
@@ -2873,8 +2873,8 @@
     },
     "id:140631095": {
       "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140631095",
       "title": "Специалист по тестированию / QA Engineer",
@@ -2973,8 +2973,8 @@
     },
     "id:140484384": {
       "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140484384",
       "title": "PHP-разработчик middle+/senior",
@@ -2983,8 +2983,8 @@
     },
     "id:140653764": {
       "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140653764",
       "title": "Senior Frontend/Fullstack-разработчик (JavaScript, Symfony, ИИ-автоматизации)",
@@ -3080,7 +3080,1037 @@
       "title": "Разработчик Go/Product Builder",
       "company": "КонсалтсСити",
       "source": "hh"
+    },
+    "id:140693734": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140693734",
+      "title": "AI-интегратор / Специалист по автоматизации бизнес-процессов",
+      "company": "ТЛК",
+      "source": "hh"
+    },
+    "id:140695935": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140695935",
+      "title": "Data Scientist в Сетку",
+      "company": "HeadHunter::Analytics/Data Science",
+      "source": "hh"
+    },
+    "id:140707455": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140707455",
+      "title": "Application Security/AppSec инженер",
+      "company": "Ингосстрах",
+      "source": "hh"
+    },
+    "id:140679026": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140679026",
+      "title": "QA Engineer",
+      "company": "Хантфлоу интграция УЗ1",
+      "source": "hh"
+    },
+    "id:140689015": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140689015",
+      "title": "Инженер по тестированию",
+      "company": "USETECH",
+      "source": "hh"
+    },
+    "id:140679691": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140679691",
+      "title": "Ведущий системный аналитик",
+      "company": "АШАН Ритейл Россия, Работа в IT",
+      "source": "hh"
+    },
+    "id:140687224": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140687224",
+      "title": "Системный аналитик",
+      "company": "Коллектив Интеллидженс Системс",
+      "source": "hh"
+    },
+    "id:140686612": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140686612",
+      "title": "C#/.NET-разработчик",
+      "company": "РЕЛЭКС",
+      "source": "hh"
+    },
+    "id:140683779": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140683779",
+      "title": "DevOps (Senior) инженер",
+      "company": "Куц Егор Андреевич",
+      "source": "hh"
+    },
+    "id:140682385": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140682385",
+      "title": "QA Lead",
+      "company": "Maxima.tech",
+      "source": "hh"
+    },
+    "id:140475755": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140475755",
+      "title": "Бизнес-аналитик",
+      "company": "Плеядатех",
+      "source": "hh"
+    },
+    "id:140691170": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140691170",
+      "title": "Backend-разработчик (API и интеграции)",
+      "company": "МПЛУТ",
+      "source": "hh"
+    },
+    "id:140692759": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140692759",
+      "title": "Бизнес-аналитик",
+      "company": "Динамика",
+      "source": "hh"
+    },
+    "id:140710151": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140710151",
+      "title": "Системный / Технический аналитик (Telecom, LTE/5G)",
+      "company": "getmatch",
+      "source": "hh"
+    },
+    "id:140694637": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140694637",
+      "title": "Platform Lead (DevOps)",
+      "company": "EX CORP.",
+      "source": "hh"
+    },
+    "id:140483914": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140483914",
+      "title": "Project Specialist/Coordinator",
+      "company": "COREX",
+      "source": "hh"
+    },
+    "id:140682673": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140682673",
+      "title": "Креативный продюсер",
+      "company": "АНО Профессиональная Киберспортивная Лига",
+      "source": "hh"
+    },
+    "id:140687757": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140687757",
+      "title": "Аналитик",
+      "company": "Лента, федеральная розничная сеть, Работа в офисе",
+      "source": "hh"
+    },
+    "id:140706532": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140706532",
+      "title": "Product Director / Директор по продукту",
+      "company": "iTAB",
+      "source": "hh"
+    },
+    "id:140658635": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140658635",
+      "title": "Главный бухгалтер",
+      "company": "Группа компаний Родина и партнеры",
+      "source": "hh"
+    },
+    "id:140694100": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140694100",
+      "title": "Верстальщик книг и журналов",
+      "company": "Издательство Молодой ученый",
+      "source": "hh"
+    },
+    "id:140464110": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140464110",
+      "title": "Менеджер по продажам в иммиграционную компанию",
+      "company": "Migrator",
+      "source": "hh"
+    },
+    "id:140703806": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140703806",
+      "title": "Chief Legal Officer",
+      "company": "ITea RS d.o.o.",
+      "source": "hh"
+    },
+    "id:140680925": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140680925",
+      "title": "Бухгалтер",
+      "company": "МКБУС-ТРАНС, ЧП",
+      "source": "hh"
+    },
+    "id:139768967": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139768967",
+      "title": "Frontend-разработчик (middle)",
+      "company": "SPTLab",
+      "source": "hh"
+    },
+    "id:140463577": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140463577",
+      "title": "Бизнес-ассистент руководителей / Business Operations Manager (AI-first)",
+      "company": "AVK GROUP (ИП Кучеров Кирилл Владимирович)",
+      "source": "hh"
+    },
+    "id:140276947": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140276947",
+      "title": "Менеджер по сопровождению клиентов",
+      "company": "ChinaToday",
+      "source": "hh"
+    },
+    "id:140462622": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140462622",
+      "title": "Менеджер по развитию HR бренда",
+      "company": "Флаувау",
+      "source": "hh"
+    },
+    "id:140681982": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140681982",
+      "title": "Директор отдела контроля качества",
+      "company": "Безумно",
+      "source": "hh"
+    },
+    "id:140686801": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140686801",
+      "title": "Бухгалтер по расчету заработной платы",
+      "company": "UCMS Group Russia",
+      "source": "hh"
+    },
+    "id:140698183": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140698183",
+      "title": "Юрист IT",
+      "company": "StormWall™",
+      "source": "hh"
+    },
+    "id:140635126": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140635126",
+      "title": "Редактор ленты новостей сайта sport-express.ru",
+      "company": "Спорт-Экспресс",
+      "source": "hh"
+    },
+    "id:140632896": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140632896",
+      "title": "Маркетолог в агентство недвижимости",
+      "company": "АН Капитал",
+      "source": "hh"
+    },
+    "id:140496139": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140496139",
+      "title": "Бизнес-ассистент в отдел продукта",
+      "company": "Премиум Кеа Груп",
+      "source": "hh"
+    },
+    "id:140699130": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140699130",
+      "title": "Юрист (e-commerce / FMCG / БАД)",
+      "company": "iTAB",
+      "source": "hh"
+    },
+    "id:138792320": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/138792320",
+      "title": "Автор кроссвордов-сканвордов",
+      "company": "АСТ, издательская группа",
+      "source": "hh"
+    },
+    "id:139614851": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139614851",
+      "title": "Аналитик качества данных (Data Governance)",
+      "company": "БУРГЕР КИНГ РОССИЯ",
+      "source": "hh"
+    },
+    "id:140710379": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140710379",
+      "title": "Senior DevOps Инженер (трайб Customer tech)",
+      "company": "ОТП Банк. IT",
+      "source": "hh"
+    },
+    "id:140106882": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140106882",
+      "title": "Врач травматолог-ортопед",
+      "company": "МЕДОРИА",
+      "source": "hh"
+    },
+    "id:140707475": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140707475",
+      "title": "Менеджер по закупкам с китайским языком",
+      "company": "ГК Агрусхим (ООО Союзагрохим)",
+      "source": "hh"
+    },
+    "id:140688328": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140688328",
+      "title": "Финансовый менеджер (маркетплейсы)",
+      "company": "Статус-К",
+      "source": "hh"
+    },
+    "id:140653736": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140653736",
+      "title": "Инженер-конструктор",
+      "company": "Дельта",
+      "source": "hh"
+    },
+    "id:139623855": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139623855",
+      "title": "Frontend-разработчик",
+      "company": "Rambler&Co LiveJournal",
+      "source": "hh"
+    },
+    "id:140681708": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140681708",
+      "title": "Инженер-сметчик",
+      "company": "АрконСтрой",
+      "source": "hh"
+    },
+    "id:140710269": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140710269",
+      "title": "Quality Assurance Trainee Program",
+      "company": "Andersen",
+      "source": "hh"
+    },
+    "id:139768562": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139768562",
+      "title": "Personal Assistant to CEO",
+      "company": "Маклакова Анастасия",
+      "source": "hh"
+    },
+    "id:140633389": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140633389",
+      "title": "Разработчик - аналитик 1С",
+      "company": "TKV Group",
+      "source": "hh"
+    },
+    "id:140276722": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140276722",
+      "title": "Разработчик (Medical)",
+      "company": "ГравиЛинк",
+      "source": "hh"
+    },
+    "id:140710243": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140710243",
+      "title": "Senior Data Scientist (рекламная платформа)",
+      "company": "Ecom.tech",
+      "source": "hh"
+    },
+    "id:140706013": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140706013",
+      "title": "Руководитель финансового отдела (e-commerce)",
+      "company": "Maxmoll",
+      "source": "hh"
+    },
+    "id:140710059": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140710059",
+      "title": "Методолог по информационной безопасности",
+      "company": "ВкусВилл. Офис",
+      "source": "hh"
+    },
+    "id:140112543": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140112543",
+      "title": "Специалист по работе с клиентами/заказами",
+      "company": "ФЛОРИСТ.РУ-ОНЛАЙН",
+      "source": "hh"
+    },
+    "id:140653259": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140653259",
+      "title": "Менеджер по платёжным решениям",
+      "company": "АИМОР",
+      "source": "hh"
+    },
+    "id:140690966": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140690966",
+      "title": "Руководитель службы взыскания",
+      "company": "EcoFinance",
+      "source": "hh"
+    },
+    "id:140460614": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140460614",
+      "title": "Personal &amp; Business Assistant / Личный и бизнес-ассистент",
+      "company": "Престо",
+      "source": "hh"
+    },
+    "id:140477375": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140477375",
+      "title": "Менеджер по продажам/по работе с клиентами (B2B)",
+      "company": "Заиченко Екатерина Александровна",
+      "source": "hh"
+    },
+    "id:140631140": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140631140",
+      "title": "Ассистент Senior Media Buyer (FB Ads / Native Ads)",
+      "company": "Басова Надежда Геннадьевна",
+      "source": "hh"
+    },
+    "id:140461284": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140461284",
+      "title": "Менеджер партнерских каналов и коллабораций",
+      "company": "Albatross Internet Group",
+      "source": "hh"
+    },
+    "id:140296123": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140296123",
+      "title": "Коммерческий директор B2B — автомобили из Китая",
+      "company": "Easy From China",
+      "source": "hh"
+    },
+    "id:140686524": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140686524",
+      "title": "Менеджер по логистике / экспедитор",
+      "company": "ТД Сила Суздаля",
+      "source": "hh"
+    },
+    "id:140496096": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140496096",
+      "title": "Бизнес-Аналитик (QlickView)",
+      "company": "ДиасАвто+",
+      "source": "hh"
+    },
+    "id:139906000": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139906000",
+      "title": "HR-бизнес-партнер (HR BP)",
+      "company": "Заиченко Екатерина Александровна",
+      "source": "hh"
+    },
+    "id:140090011": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140090011",
+      "title": "Менеджер отдела продаж",
+      "company": "Сильвер Стрим",
+      "source": "hh"
+    },
+    "id:140114980": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140114980",
+      "title": "Backend-разработчик Python с опытом React – Middle / Middle+",
+      "company": "Интеллектуальные Стройрешения",
+      "source": "hh"
+    },
+    "id:138610709": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/138610709",
+      "title": "Системный Аналитик",
+      "company": "«Zunami»",
+      "source": "hh"
+    },
+    "id:140310834": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140310834",
+      "title": "РОП (Озон-Товарка) готовая матрица товаров",
+      "company": "Рубин",
+      "source": "hh"
+    },
+    "id:140489669": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140489669",
+      "title": "Менеджер по продажам автотоваров / торговый представитель Dry Monster",
+      "company": "Интекс",
+      "source": "hh"
+    },
+    "id:140117004": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140117004",
+      "title": "Backend-разработчик",
+      "company": "WellnessWealthWay",
+      "source": "hh"
+    },
+    "id:140633598": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140633598",
+      "title": "Ведущий инженер-разработчик BSP",
+      "company": "YADRO",
+      "source": "hh"
+    },
+    "id:140657116": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140657116",
+      "title": "Учитель истории и обществознания/педагог-эксперт онлайн-школы",
+      "company": "Вектор",
+      "source": "hh"
+    },
+    "id:140682485": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140682485",
+      "title": "Менеджер по работе с партнёрами (affiliate manager) — трейдинг и инвестиции",
+      "company": "Демчишин Никита Евгеньевич",
+      "source": "hh"
+    },
+    "id:140289334": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140289334",
+      "title": "Специалист по работе с клиентами",
+      "company": "Зенченко Сергей Петрович",
+      "source": "hh"
+    },
+    "id:140603668": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140603668",
+      "title": "Менеджер по оптовым продажам / B2B Sales Manager",
+      "company": "ВБ ФИКСМАРКЕТ",
+      "source": "hh"
+    },
+    "id:140123349": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140123349",
+      "title": "Рекрутер к партнёру сервиса &quot;Яндекс.Лавка&quot;",
+      "company": "Фрайдей",
+      "source": "hh"
+    },
+    "id:140681690": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140681690",
+      "title": "Эксперт по технологическим вопросам 1С",
+      "company": "Ozon Tech",
+      "source": "hh"
+    },
+    "id:140693842": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140693842",
+      "title": "Technical Product Owner (TPO)",
+      "company": "Itransition",
+      "source": "hh"
+    },
+    "id:140359528": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140359528",
+      "title": "Руководитель отдела разработки / PTL",
+      "company": "Ecom.tech",
+      "source": "hh"
+    },
+    "id:140707324": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140707324",
+      "title": "Smm рилс и фото мейкер для инстаграм",
+      "company": "Сметанина Вера",
+      "source": "hh"
+    },
+    "id:140288462": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140288462",
+      "title": "Бухгалтер",
+      "company": "Ecom Sales and Marketing",
+      "source": "hh"
+    },
+    "id:139768668": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139768668",
+      "title": "Аккаунт-менеджер Outstaffing",
+      "company": "Touch Instinct",
+      "source": "hh"
+    },
+    "id:140094085": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140094085",
+      "title": "Дизайнер-иллюстратор",
+      "company": "WAZZUP",
+      "source": "hh"
+    },
+    "id:140694627": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140694627",
+      "title": "Специалист по обработке и интерпретации сейсмических данных МОГТ-3D",
+      "company": "Созвездие",
+      "source": "hh"
+    },
+    "id:140699863": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140699863",
+      "title": "Sales Manager (Arabic and French)",
+      "company": "Employcity",
+      "source": "hh"
+    },
+    "id:140275669": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140275669",
+      "title": "Специалист по информационной безопасности (Зам.ген.директора по ИБ)",
+      "company": "УК БИЗНЕСМЕТР",
+      "source": "hh"
+    },
+    "id:140312344": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140312344",
+      "title": "Личный ассистент CEO",
+      "company": "Excellence Expert",
+      "source": "hh"
+    },
+    "id:139972454": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139972454",
+      "title": "Remote Sales Manager (B2C)",
+      "company": "КОЛАЙФ",
+      "source": "hh"
+    },
+    "id:140711053": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140711053",
+      "title": "Golang-разработчик",
+      "company": "АФЛТ-Системс",
+      "source": "hh"
+    },
+    "id:139976527": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139976527",
+      "title": "Руководитель отдела продаж в PRO.FINANSY",
+      "company": "Группа Компаний Профинансы Капитал",
+      "source": "hh"
+    },
+    "id:140695228": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140695228",
+      "title": "Категорийный менеджер Ozon/Wildberries",
+      "company": "VAZAHOME",
+      "source": "hh"
+    },
+    "id:140631372": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140631372",
+      "title": "Региональный менеджер по продажам медицинских услуг (г. Астана)",
+      "company": "ЧК AGC LTD.",
+      "source": "hh"
+    },
+    "id:140653619": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140653619",
+      "title": "Менеджер по поиску складов",
+      "company": "WOWEE",
+      "source": "hh"
+    },
+    "id:140270374": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140270374",
+      "title": "Ведущий UX/UI-дизайнер",
+      "company": "NAUKA",
+      "source": "hh"
+    },
+    "id:139894109": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139894109",
+      "title": "Менеджер маркетплейсов",
+      "company": "СИМБАТ",
+      "source": "hh"
+    },
+    "id:140460720": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140460720",
+      "title": "Менеджер по продажам / работе с партнёрами (B2B/Premium-интерьеры)",
+      "company": "НОВАКУЛИНА",
+      "source": "hh"
+    },
+    "id:139973461": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139973461",
+      "title": "Фуллстек разработчик (PHP)",
+      "company": "ROSSKO",
+      "source": "hh"
+    },
+    "id:140094322": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140094322",
+      "title": "Инженер-конструктор",
+      "company": "Арконт",
+      "source": "hh"
+    },
+    "id:140685633": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140685633",
+      "title": "Руководитель направления e-commerce (Wildberries, Ozon)",
+      "company": "Саралиев Олег Рамазанович",
+      "source": "hh"
+    },
+    "id:140415468": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140415468",
+      "title": "Senior Machine Learning Engineer - Time Series &amp; Anomaly Detection",
+      "company": "5 LAB(ФАЙВ ЛАБ)",
+      "source": "hh"
+    },
+    "id:140117264": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140117264",
+      "title": "Консультант-аналитик 1С ЗУП",
+      "company": "Infosuite",
+      "source": "hh"
+    },
+    "id:140707843": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140707843",
+      "title": "Менеджер по работе с клиентами (1С, промышленная маркировка)",
+      "company": "Первый Бит",
+      "source": "hh"
+    },
+    "id:138696486": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/138696486",
+      "title": "Менеджер по продажам продуктов питания",
+      "company": "Топ Трейд",
+      "source": "hh"
+    },
+    "id:138793147": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/138793147",
+      "title": "Руководитель центра по обработке первичной документации",
+      "company": "Лента, федеральная розничная сеть, Работа в офисе",
+      "source": "hh"
+    },
+    "id:140407616": {
+      "first_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "last_seen_at": "2026-12-18T13:41:40.823531+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140407616",
+      "title": "Linux TestOps Engineer",
+      "company": "БЭЛЛ ЛАБС (BELLSOFT)",
+      "source": "hh"
     }
   },
-  "updated_at": "2026-12-18T05:05:30.655245+00:00"
+  "updated_at": "2026-12-18T13:41:40.823531+00:00"
 }
