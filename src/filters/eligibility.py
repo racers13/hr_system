@@ -80,12 +80,12 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
     floor = int(candidate.get("salary_floor_rub", 200000))
     if salary_min is None:
-        if not candidate.get("allow_salary_unspecified", True):
+        if salary_max is not None and salary_max < floor:
+            reasons.append("salary_below_floor")
+        elif salary_max is None and not candidate.get("allow_salary_unspecified", True):
             reasons.append("salary_not_specified")
     elif salary_min < floor:
-        # A range with only an upper bound is acceptable only if its ceiling reaches the floor.
-        if salary_max is None or salary_max < floor:
-            reasons.append("salary_below_floor")
+        reasons.append("salary_below_floor")
 
     fmt = classify_format(body)
     allowed = set(candidate.get("allowed_formats", ["remote", "hybrid"]))
