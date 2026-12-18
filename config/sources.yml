@@ -11,10 +11,12 @@ sources:
       start_page: 0
       max_pages: 50
     delay_seconds: 3.0
+  # Kept disabled in scheduled collection until bounded live diagnostics validate coverage and runtime.
   - name: hirehi_html
     platform: hirehi
     enabled: false
-    search_urls: []
+    search_urls:
+      - "https://hirehi.ru/?page=1"
     pagination:
       page_parameter: page
       start_page: 1
