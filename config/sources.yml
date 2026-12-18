@@ -1,0 +1,22 @@
+# HTML search URLs. Add each search segment as a separate entry.
+# The HH.ru seed URL is preserved exactly as supplied by the user.
+sources:
+  - name: hhru_remote_seed
+    platform: hh
+    enabled: true
+    search_urls:
+      - "https://hh.ru/search/vacancy?hhtmFrom=vacancy_search_list&hhtmFromLabel=drawer_filter&search_field=name&search_field=company_name&search_field=description&enable_snippets=false&hhtmSource=vacancy_search_list&hhtmSourceLabel=vacancy_search_list&salary=200000&label=not_from_agency&work_format=REMOTE&items_on_page=100&search_period=7&L_save_area=true"
+    pagination:
+      page_parameter: page
+      start_page: 0
+      max_pages: 50
+    delay_seconds: 3.0
+  - name: hirehi_html
+    platform: hirehi
+    enabled: false
+    search_urls: []
+    pagination:
+      page_parameter: page
+      start_page: 1
+      max_pages: 30
+    delay_seconds: 3.0
