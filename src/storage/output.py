@@ -35,7 +35,12 @@ def write_run(records: list[dict[str, Any]], stats: dict[str, Any], output_dir: 
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "vacancies.json").write_text(json.dumps(records, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     (folder / "run_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-    columns = ["title", "company", "score", "recommendation", "salary_raw", "work_format", "experience_min_years", "url", "exclusion_reasons"]
+    columns = [
+        "title", "company", "salary_raw", "search_filter_work_format",
+        "work_format_source", "location_raw", "experience_raw", "date_posted",
+        "description", "url", "search_url", "score", "recommendation",
+        "exclusion_reasons",
+    ]
     with (folder / "vacancies.csv").open("w", newline="", encoding="utf-8-sig") as fh:
         writer = csv.DictWriter(fh, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()

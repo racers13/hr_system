@@ -5,13 +5,21 @@ on:
   workflow_dispatch:
     inputs:
       source:
-        description: "Optional source name"
-        required: false
-        type: string
+        description: "Run exactly one configured source (hhru_remote_seed or hhru_hybrid_seed)"
+        required: true
+        type: choice
+        options:
+          - hhru_remote_seed
+          - hhru_hybrid_seed
+      collection_only:
+        description: "Save parsed vacancies without candidate filtering or scoring"
+        required: true
+        default: true
+        type: boolean
       max_pages:
-        description: "Diagnostic page limit per search URL"
-        required: false
-        default: "2"
+        description: "Pages to scan for the selected source"
+        required: true
+        default: "1"
         type: string
 permissions:
   contents: write
@@ -30,7 +38,13 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Run collection
         run: |
-          python -m src.main --config config/settings.yml ${{ inputs.source && format('--source {0}', inputs.source) || '' }} ${{ inputs.max_pages && format('--max-pages {0}', inputs.max_pages) || '' }}
+          MODE=""
+          if [ "${{ inputs.collection_only }}" = "true" ]; then MODE="--collection-only"; fi
+          SOURCE_ARGS=""
+          if [ -n "${{ inputs.source }}" ]; then SOURCE_ARGS="--source ${{ inputs.source }}"; fi
+          PAGES_ARGS=""
+          if [ -n "${{ inputs.max_pages }}" ]; then PAGES_ARGS="--max-pages ${{ inputs.max_pages }}"; fi
+          python -m src.main --config config/settings.yml $SOURCE_ARGS $PAGES_ARGS $MODE
       - name: Persist scan history
         if: always()
         run: |

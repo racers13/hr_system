@@ -72,7 +72,12 @@ def _experience_min(text: str) -> int | None:
     return None
 
 
-def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]]:
+def evaluate(
+    vacancy: dict[str, Any],
+    criteria: dict[str, Any],
+    check_format: bool = True,
+    source_format: str | None = None,
+) -> tuple[bool, list[str], dict[str, Any]]:
     candidate = criteria.get("candidate", {})
     reasons: list[str] = []
     if candidate.get("require_confirmed_active", True):
@@ -91,12 +96,13 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
     elif salary_min < floor:
         reasons.append("salary_below_floor")
 
-    fmt = classify_format(body)
-    allowed = set(candidate.get("allowed_formats", ["remote", "hybrid"]))
-    if fmt is not None and fmt not in allowed:
-        reasons.append(f"work_format_{fmt}")
-    elif fmt is None:
-        reasons.append("work_format_not_confirmed")
+    fmt = classify_format(body) if check_format else source_format
+    if check_format:
+        allowed = set(candidate.get("allowed_formats", ["remote", "hybrid"]))
+        if fmt is not None and fmt not in allowed:
+            reasons.append(f"work_format_{fmt}")
+        elif fmt is None:
+            reasons.append("work_format_not_confirmed")
 
     experience = _experience_min(body)
     if experience is not None:

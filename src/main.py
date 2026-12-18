@@ -20,7 +20,7 @@ def read_yaml(path: str):
 
 
 def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
-    """Keep supplied seed URLs intact and expand directions into remote/hybrid searches."""
+    """Keep supplied seed URLs intact and optionally expand role directions."""
     urls = list(seed_urls)
     seen = set(seed_urls)
     for seed in seed_urls:
@@ -48,7 +48,12 @@ def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
     return urls
 
 
-def run(config_path: str, source_filter: str | None = None, max_pages: int | None = None):
+def run(
+    config_path: str,
+    source_filter: str | None = None,
+    max_pages: int | None = None,
+    collection_only: bool = False,
+):
     settings = read_yaml(config_path)
     source_config = read_yaml(settings["sources_file"])
     criteria = read_yaml(settings["criteria_file"])
@@ -62,6 +67,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
     checked_vacancies = []
     stats = {
         "started_at": datetime.now(timezone.utc).isoformat(),
+        "collection_mode": "collection_only" if collection_only else "scored",
         "pages_requested": 0, "pages_parsed": 0, "cards_found": 0,
         "detail_pages_requested": 0, "detail_pages_fetched": 0,
         "cards_checked": 0, "eligible_before_scoring": 0,
@@ -78,7 +84,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         pagination = source["pagination"]
         delay = float(source.get("delay_seconds", 3))
         source_stats = SourceStats(source=source["name"])
-        if source["platform"] == "hh":
+        if source["platform"] == "hh" and source.get("expand_directions", True):
             search_urls = build_search_urls(source.get("search_urls", []), search_directions)
         else:
             search_urls = source.get("search_urls", [])
@@ -139,9 +145,27 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                     vacancy = parse_detail(detail_result.html, detail_url)
                     vacancy = {**card, **{key: value for key, value in vacancy.items() if value}}
                     vacancy["source"] = source["platform"]
+                    vacancy["search_url"] = search_url
+                    vacancy["search_filter_work_format"] = source.get("work_format")
+                    vacancy["work_format_source"] = (
+                        "hh_search_filter" if source.get("work_format") else "vacancy_content"
+                    )
 
                     stats["cards_checked"] += 1
-                    eligible, reasons, eligibility_meta = evaluate(vacancy, criteria)
+                    if collection_only:
+                        # Keep every successfully fetched detail page for collection-quality review.
+                        vacancy["mandatory_pass"] = None
+                        vacancy["exclusion_reasons"] = []
+                        vacancy["recommendation"] = "not_scored"
+                        checked_vacancies.append(vacancy)
+                        records.append(vacancy)
+                        continue
+
+                    eligible, reasons, eligibility_meta = evaluate(
+                        vacancy, criteria,
+                        check_format=not source.get("skip_format_check", False),
+                        source_format=source.get("work_format"),
+                    )
                     vacancy["mandatory_pass"] = eligible
                     vacancy["exclusion_reasons"] = reasons
                     vacancy.update(eligibility_meta)
@@ -183,12 +207,15 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "Unverified means pages were retrieved, but full catalogue coverage has not been proven. "
         "Source pagination totals and selectors must be validated before claiming completeness."
     )
+    if collection_only:
+        stats["scoring_note"] = "Scoring and candidate eligibility filters were intentionally skipped."
     output = write_run(records, stats, settings["output_dir"])
     print(
-        f"Coverage={stats['coverage']} | pages={stats['pages_parsed']}/{stats['pages_requested']} "
+        f"Coverage={stats['coverage']} | mode={stats['collection_mode']} "
+        f"| pages={stats['pages_parsed']}/{stats['pages_requested']} "
         f"| searches={sum(stats.get('search_urls_generated', {}).values())} "
         f"| cards={stats['cards_found']} | details={stats['detail_pages_fetched']}/{stats['detail_pages_requested']} "
-        f"| checked={stats['cards_checked']} | recommendations={len(records)} | report={output}"
+        f"| checked={stats['cards_checked']} | output={len(records)} | report={output}"
     )
 
 
@@ -197,5 +224,6 @@ if __name__ == "__main__":
     parser.add_argument("--config", default="config/settings.yml")
     parser.add_argument("--source", default=None, help="Optional source name from config/sources.yml")
     parser.add_argument("--max-pages", type=int, default=None, help="Limit pages per search URL for diagnostics")
+    parser.add_argument("--collection-only", action="store_true", help="Save raw parsed vacancies without eligibility filtering or scoring")
     args = parser.parse_args()
-    run(args.config, args.source, args.max_pages)
+    run(args.config, args.source, args.max_pages, args.collection_only)

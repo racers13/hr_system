@@ -1,17 +1,34 @@
-# HTML search URLs. Add each search segment as a separate entry.
-# The HH.ru seed URL is preserved exactly as supplied by the user.
+# HH.ru search seeds. Each source is run independently; URLs are preserved as supplied.
 sources:
   - name: hhru_remote_seed
     platform: hh
+    work_format: remote
+    skip_format_check: true
+    expand_directions: false
     enabled: true
     search_urls:
-      - "https://hh.ru/search/vacancy?hhtmFrom=vacancy_search_list&hhtmFromLabel=drawer_filter&search_field=name&search_field=company_name&search_field=description&enable_snippets=false&hhtmSource=vacancy_search_list&hhtmSourceLabel=vacancy_search_list&salary=200000&label=not_from_agency&work_format=REMOTE&items_on_page=100&search_period=7&L_save_area=true"
+      - "https://hh.ru/search/vacancy?accept_temporary=false&ored_clusters=true&salary=200000&search_field=name&search_field=company_name&search_period=1&work_format=REMOTE&items_on_page=100&search_session_id=ba824b23-ed61-4830-ac33-f2d7cc4190d2&hhtmFromLabel=search_order_button&hhtmFrom=vacancy_search_list"
     pagination:
       page_parameter: page
       start_page: 0
-      max_pages: 50
+      max_pages: 1
     delay_seconds: 3.0
-  # Kept disabled in scheduled collection until bounded live diagnostics validate coverage and runtime.
+
+  - name: hhru_hybrid_seed
+    platform: hh
+    work_format: hybrid
+    skip_format_check: true
+    expand_directions: false
+    enabled: true
+    search_urls:
+      - "https://hh.ru/search/vacancy?ored_clusters=true&search_field=name&search_field=company_name&search_period=1&work_format=HYBRID&items_on_page=100&hhtmFromLabel=chip_filter&hhtmFrom=vacancy_search_list&accept_temporary=false&salary=200000&enable_snippets=false&hhtmSource=vacancy_search_list&hhtmSourceLabel=vacancy_search_list"
+    pagination:
+      page_parameter: page
+      start_page: 0
+      max_pages: 1
+    delay_seconds: 3.0
+
+  # HireHi remains disabled until bounded live diagnostics validate access and coverage.
   - name: hirehi_html
     platform: hirehi
     enabled: false
