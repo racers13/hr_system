@@ -1,0 +1,71 @@
+candidate:
+  experience_years: 6
+  salary_floor_rub: 200000
+  allow_salary_unspecified: true
+  allow_hybrid: true
+  allowed_formats: [remote, hybrid]
+  exclude_agencies: true
+  minimum_experience_years: 3
+  maximum_experience_years: 6
+
+weights:
+  hard_skills: 0.30
+  domain: 0.15
+  role_level: 0.20
+  management: 0.15
+  salary: 0.10
+  format_conditions: 0.10
+
+thresholds:
+  primary: 75
+  secondary: 60
+
+keywords:
+  role:
+    - "head of ai"
+    - "руководитель ai"
+    - "руководитель аналитики"
+    - "head of data"
+    - "head of analytics"
+    - "руководитель проектов"
+    - "ai project"
+    - "bi lead"
+    - "руководитель bi"
+    - "pricing"
+    - "коммерческая аналитика"
+    - "автоматизация"
+    - "цифровая трансформация"
+  hard_skills:
+    - sql
+    - python
+    - postgresql
+    - pandas
+    - datalens
+    - power bi
+    - etl
+    - forecasting
+    - прогнозирование
+    - ab-тестирование
+    - pricing
+    - llm
+    - ai agents
+    - rag
+  management:
+    - управление командой
+    - руководство командой
+    - управление проектами
+    - stakeholder
+    - бюджет
+    - portfolio
+    - матричное управление
+  domain:
+    - аналитика
+    - финансы
+    - fintech
+    - коммерция
+    - pricing
+    - horeca
+    - b2b
+    - customer experience
+    - crm
+    - contact center
