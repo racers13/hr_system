@@ -1,104 +1,106 @@
 from __future__ import annotations
 
 import argparse
-import json
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
-
 import yaml
 
 from src.collectors.html import HtmlClient, SourceStats
+from src.parsers.html import parse_listing, parse_detail
 from src.filters.eligibility import evaluate
-from src.parsers.html import parse_detail, parse_listing
 from src.scoring.score import score
 from src.storage.output import deduplicate, write_run
 
 
-def load_yaml(path: str) -> dict[str, Any]:
-    with open(path, encoding="utf-8") as fh:
-        return yaml.safe_load(fh) or {}
+def read_yaml(path: str):
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
-def run(config_path: str) -> Path:
-    settings = load_yaml(config_path)
-    sources_cfg = load_yaml(settings["sources_file"])
-    criteria = load_yaml(settings["criteria_file"])
-    client = HtmlClient(
-        settings.get("user_agent", "HRSystemVacancyCollector/0.1"),
-        int(settings.get("timeout_seconds", 25)),
-        int(settings.get("max_retries", 2)),
-    )
-    collected: list[dict[str, Any]] = []
-    all_stats: list[dict[str, Any]] = []
-
-    for source in sources_cfg.get("sources", []):
-        if not source.get("enabled"):
-            continue
-        stat = SourceStats(source=source["name"])
-        pagination = source.get("pagination", {})
-        page_param = pagination.get("page_parameter", "page")
-        start_page = int(pagination.get("start_page", 0))
-        max_pages = int(pagination.get("max_pages", 20))
-        delay = float(source.get("delay_seconds", 3))
-        listing_items: dict[str, dict[str, Any]] = {}
-
-        for base_url in source.get("search_urls", []):
-            if not base_url:
-                continue
-            for page in range(start_page, start_page + max_pages):
-                page_url = client.with_page(base_url, page_param, page)
-                fetched = client.get(page_url, delay=delay)
-                stat.pages_requested += 1
-                if fetched.error or fetched.blocked:
-                    stat.warnings.append(f"{page_url}: {fetched.error or 'blocked'}")
-                    break
-                items = parse_listing(fetched.html, page_url)
-                stat.pages_parsed += 1
-                stat.cards_found += len(items)
-                if not items:
-                    break
-                before = len(listing_items)
-                for item in items:
-                    listing_items[item["url"]] = {**item, "source": source["name"], "platform": source.get("platform")}
-                if len(listing_items) == before:
-                    stat.warnings.append(f"{page_url}: page produced no new unique vacancy URLs; pagination stopped")
-                    break
-
-        for item in listing_items.values():
-            stat.detail_pages_requested += 1
-            fetched = client.get(item["url"], delay=delay)
-            if fetched.error or fetched.blocked:
-                stat.warnings.append(f"{item['url']}: detail unavailable ({fetched.error or 'blocked'})")
-                continue
-            stat.detail_pages_fetched += 1
-            detail = {**item, **parse_detail(fetched.html, item["url"])}
-            eligible, reasons, meta = evaluate(detail, criteria)
-            scored = score(detail, criteria, meta)
-            detail.update(meta)
-            detail.update(scored)
-            detail["eligible"] = eligible
-            detail["exclusion_reasons"] = reasons
-            if eligible and scored["recommendation"] != "below_threshold":
-                collected.append(detail)
-
-        stat_dict = stat.__dict__.copy()
-        stat_dict["coverage_complete"] = not stat.warnings and stat.pages_parsed < max_pages * max(1, len(source.get("search_urls", [])))
-        all_stats.append(stat_dict)
-
-    unique, duplicate_count = deduplicate(collected)
+def run(config_path: str, source_filter: str | None = None, max_pages: int | None = None):
+    settings = read_yaml(config_path)
+    source_config = read_yaml(settings["sources_file"])
+    criteria = read_yaml(settings["criteria_file"])
+    client = HtmlClient(settings["user_agent"], settings["timeout_seconds"], settings.get("max_retries", 2))
+    records = []
     stats = {
-        "sources": all_stats,
-        "unique_recommendations": len(unique),
-        "duplicates_removed": duplicate_count,
-        "coverage_complete": all(s["coverage_complete"] for s in all_stats) if all_stats else False,
-        "note": "Coverage is conservative. Reaching a configured page cap is not proof that the catalogue was exhausted.",
+        "started_at": datetime.now(timezone.utc).isoformat(),
+        "pages_requested": 0, "pages_parsed": 0, "cards_found": 0,
+        "detail_pages_requested": 0, "detail_pages_fetched": 0,
+        "blocked_sources": [], "errors": [], "duplicates": 0,
+        "eligible_before_scoring": 0, "coverage": "incomplete",
     }
-    return write_run(unique, stats, settings.get("output_dir", "data/runs"))
+
+    for source in source_config["sources"]:
+        if not source.get("enabled") or (source_filter and source["name"] != source_filter):
+            continue
+        pagination = source["pagination"]
+        delay = float(source.get("delay_seconds", 3))
+        source_stats = SourceStats(source=source["name"])
+        for search_url in source.get("search_urls", []):
+            page_limit = min(max_pages or pagination["max_pages"], pagination["max_pages"])
+            for page in range(pagination["start_page"], pagination["start_page"] + page_limit):
+                url = client.with_page(search_url, pagination["page_parameter"], page)
+                fetched = client.get(url, delay=delay)
+                stats["pages_requested"] += 1
+                source_stats.pages_requested += 1
+                if fetched.error or fetched.blocked or fetched.status_code is None:
+                    message = fetched.error or "Access challenge / request limit"
+                    stats["errors"].append({"source": source["name"], "url": url, "status": fetched.status_code, "error": message})
+                    if fetched.blocked:
+                        stats["blocked_sources"].append(source["name"])
+                    break
+                stats["pages_parsed"] += 1
+                source_stats.pages_parsed += 1
+                cards = parse_listing(fetched.html, url)
+                stats["cards_found"] += len(cards)
+                source_stats.cards_found += len(cards)
+                if not cards:
+                    stats["errors"].append({"source": source["name"], "url": url, "error": "No vacancy links parsed; HTML structure needs inspection"})
+                    break
+
+                for card in cards:
+                    detail_url = card.get("url")
+                    if not detail_url:
+                        continue
+                    stats["detail_pages_requested"] += 1
+                    source_stats.detail_pages_requested += 1
+                    detail_result = client.get(detail_url, delay=delay)
+                    if detail_result.error or detail_result.blocked or detail_result.status_code is None:
+                        stats["errors"].append({"source": source["name"], "url": detail_url, "error": detail_result.error or "Detail page blocked"})
+                        continue
+                    stats["detail_pages_fetched"] += 1
+                    source_stats.detail_pages_fetched += 1
+                    vacancy = parse_detail(detail_result.html, detail_url)
+                    vacancy = {**card, **{k: v for k, v in vacancy.items() if v}}
+                    vacancy["source"] = source["platform"]
+                    eligible, reasons, eligibility_meta = evaluate(vacancy, criteria)
+                    vacancy["mandatory_pass"] = eligible
+                    vacancy["exclusion_reasons"] = reasons
+                    vacancy.update(eligibility_meta)
+                    vacancy.update(score(vacancy, criteria, eligibility_meta))
+                    if eligible and vacancy["recommendation"] != "below_threshold":
+                        records.append(vacancy)
+
+        stats.setdefault("sources", {})[source["name"]] = vars(source_stats)
+
+    records, duplicate_count = deduplicate(records)
+    stats["duplicates"] = duplicate_count
+    stats["eligible_after_deduplication"] = len(records)
+    stats["coverage"] = "incomplete" if stats["errors"] or not stats["pages_parsed"] else "unverified"
+    stats["coverage_note"] = (
+        "Unverified means pages were retrieved, but full catalogue coverage has not been proven. "
+        "Source pagination totals and selectors must be validated before claiming completeness."
+    )
+    output = write_run(records, stats, settings["output_dir"])
+    print(f"Coverage={stats['coverage']} | pages={stats['pages_parsed']}/{stats['pages_requested']} "
+          f"| cards={stats['cards_found']} | details={stats['detail_pages_fetched']}/{stats['detail_pages_requested']} "
+          f"| recommendations={len(records)} | report={output}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="HTML-first vacancy collector")
     parser.add_argument("--config", default="config/settings.yml")
+    parser.add_argument("--source", default=None, help="Optional source name from config/sources.yml")
+    parser.add_argument("--max-pages", type=int, default=None, help="Limit pages per search URL for diagnostics")
     args = parser.parse_args()
-    output = run(args.config)
-    print(json.dumps({"output_dir": str(output)}, ensure_ascii=False))
+    run(args.config, args.source, args.max_pages)
