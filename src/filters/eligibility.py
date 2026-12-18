@@ -73,12 +73,8 @@ def _experience_min(text: str) -> int | None:
     return None
 
 
-def evaluate(
-    vacancy: dict[str, Any],
-    criteria: dict[str, Any],
-    check_format: bool = True,
-    source_format: str | None = None,
-) -> tuple[bool, list[str], dict[str, Any]]:
+def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any], check_format: bool = True,
+             source_format: str | None = None) -> tuple[bool, list[str], dict[str, Any]]:
     candidate = criteria.get("candidate", {})
     reasons: list[str] = []
     status = vacancy.get("active_status", "unknown")
@@ -109,8 +105,11 @@ def evaluate(
             reasons.append("work_format_not_confirmed")
 
     experience = _experience_min(body)
-    # The candidate has six years of experience: a lower requirement is not a disqualifier.
-    if experience is not None and experience > int(candidate.get("maximum_experience_years", 6)):
+    min_exp = int(candidate.get("minimum_experience_years", 3))
+    max_exp = int(candidate.get("maximum_experience_years", 6))
+    if experience is not None and experience < min_exp:
+        reasons.append("experience_below_minimum")
+    elif experience is not None and experience > max_exp:
         reasons.append("experience_above_candidate_range")
 
     return not reasons, reasons, {
