@@ -120,7 +120,7 @@ def test_candidate_skill_overlap_is_explicit_and_specialist_gaps_are_penalized()
     result = score(vacancy, criteria, meta)
     evidence = result["score_evidence"]
     assert "sql" in evidence["required_skill_groups_detected"]
-    assert "sql" in evidence["candidate_skill_groups_found"]
+    assert "sql" in evidence["candidate_skill_groups"]
     assert {"clickhouse", "dbt", "big_data"}.issubset(set(evidence["specialized_skill_gaps"]))
     assert result["score_blocks"]["hard_skills"] < 50
 

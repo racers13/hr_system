@@ -5,143 +5,142 @@ from typing import Any
 
 
 def _norm(value: Any) -> str:
-    return re.sub(r"\\s+", " ", str(value or "").lower().replace("ё", "е"))
+    return re.sub(r"\s+", " ", str(value or "").lower().replace("ё", "е"))
 
 
 def _has(text: str, terms: tuple[str, ...] | list[str]) -> bool:
     for term in terms:
         term = _norm(term)
-        if not term:
-            continue
-        # Short acronyms must match as whole tokens; longer phrases may be substrings.
         if len(term) <= 4 and term.isascii() and term.isalnum():
             if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text):
                 return True
-        elif term in text:
+        elif term and term in text:
             return True
     return False
 
 
-# Candidate capabilities are based on the user's stated experience: SQL/Python,
-# BI and reporting, analytical marts/ETL, forecasting/A-B tests, pricing,
-# commercial analytics, AI/LLM automation and CRM.
-_SKILL_GROUPS: dict[str, tuple[str, ...]] = {
+# Candidate capabilities explicitly supported by the resume and prior work history.
+_CANDIDATE_SKILLS: dict[str, tuple[str, ...]] = {
     "sql": ("sql", "postgresql", "ms sql", "t-sql"),
-    "python_automation": ("python", "pandas", "beautifulsoup", "bs4", "автоматизация скриптов"),
-    "bi_reporting": ("bi", "datalens", "data lens", "power bi", "powerbi", "tableau", "superset", "дашборд", "отчетност", "визуализац"),
-    "data_marts_etl": ("etl", "витрин данных", "data mart", "data marts", "интеграция данных", "пайплайн", "аналитических витрин", "dwh"),
-    "forecasting_experiments": ("forecast", "прогноз", "временных ряд", "sarima", "arima", "a/b", "ab-тест", "эксперимент", "эластичност"),
-    "pricing_commercial": ("pricing", "ценообраз", "цены", "маржин", "промо", "коммерческ аналит", "прайс"),
-    "ai_automation": ("llm", "ai", "ии", "rag", "ai agent", "ai-агент", "ml", "ocr", "нейросет", "интеллектуальн автоматизац"),
+    "python_automation": ("python", "pandas", "beautifulsoup", "bs4"),
+    "bi_reporting": ("datalens", "data lens", "power bi", "powerbi", "tableau", "superset", "bi", "дашборд", "отчетност", "визуализац"),
+    "data_marts_etl": ("etl", "витрин данных", "data mart", "data marts", "аналитических витрин", "пайплайн"),
+    "forecasting_experiments": ("forecast", "прогноз", "временных ряд", "sarima", "arima", "a/b", "ab-тест", "эластичност"),
+    "pricing_commercial": ("pricing", "ценообраз", "маржин", "промоэффектив", "коммерческ аналит", "прайс"),
+    "ai_automation": ("llm", "ai", "ии", "rag", "ai agent", "ai-агент", "ocr", "нейросет", "интеллектуальн автоматизац"),
     "crm_customer": ("crm", "customer experience", "cx", "контактн центр", "удержан", "отток клиент", "клиентск опыт", "клиентск путь"),
 }
 
-# Tools/technologies not claimed as hands-on production experience. Their presence
-# in a vacancy is surfaced as a gap instead of silently treating them as a match.
 _SPECIALIZED_GAPS: dict[str, tuple[str, ...]] = {
     "clickhouse": ("clickhouse",),
     "dbt": ("dbt",),
     "airflow": ("airflow", "dagster"),
     "big_data": ("spark", "hadoop"),
     "production_ml": ("mlops", "kubeflow", "feature store", "production machine learning"),
+    "backend_development": ("fastapi", "django", "flask", "backend developer"),
 }
 
-_ROLE_ANALYST = ("аналитик", "analyst", "аналитика", "analytics", "бизнес-аналит", "business analyst", "product analyst", "продуктов аналит", "bi analyst", "data analyst", "pricing analyst", "маркетингов аналит")
-_ROLE_LEAD = ("head of", "lead", "лид", "руководител", "директор", "начальник", "chief", "vp ", "vice president", "manager", "менеджер")
-_ROLE_PROJECT = ("project manager", "project lead", "руководител проект", "менеджер проект", "управление проект")
-_ROLE_CONTEXT = ("data", "аналит", "ai", "ии", "pricing", "ценообраз", "автоматизац", "crm", "цифров", "коммерческ", "bi", "продукт")
-_ROLE_ENGINEERING = ("data engineer", "data scientist", "ml engineer", "ml-разработ", "разработчик", "developer", "инженер")
+_ANALYST = ("аналитик", "analyst", "аналитика", "analytics", "бизнес-аналит", "business analyst", "product analyst", "продуктов аналит", "bi analyst", "data analyst", "pricing analyst", "маркетингов аналит")
+_PROJECT = ("project manager", "project lead", "руководител проект", "менеджер проект", "управление проект")
+_LEAD = ("head of", "lead", "лид", "руководител", "директор", "начальник", "chief", "vp ", "vice president", "manager", "менеджер")
+_ROLE_CONTEXT = ("data", "аналит", "ai", "ии", "pricing", "ценообраз", "автоматизац", "crm", "цифров", "bi", "продукт", "dwh", "llm", "коммерческ аналит")
+_ENGINEERING = ("data engineer", "data scientist", "ml engineer", "ml-разработ", "разработчик", "developer", "инженер")
 
 
 def _role_score(title: str, text: str) -> float:
-    relevant_context = _has(title + " " + text[:5000], _ROLE_CONTEXT)
-    if _has(title, _ROLE_ANALYST):
+    title_context = _has(title, _ROLE_CONTEXT)
+    if _has(title, _ENGINEERING) and not (_has(title, _LEAD) and title_context):
+        return 15.0
+    if _has(title, _ANALYST):
         return 95.0 if _has(title, ("senior", "ведущ", "главн", "lead", "старш")) else 90.0
-    if _has(title, _ROLE_PROJECT) and relevant_context:
-        return 92.0
-    if _has(title, _ROLE_LEAD) and relevant_context:
-        return 96.0
-    if _has(title, ("product manager", "продуктов менеджер")) and relevant_context:
-        return 82.0
-    if _has(title, _ROLE_ENGINEERING):
-        return 28.0 if not _has(title, ("lead", "руководител", "head")) else 48.0
-    if relevant_context:
-        return 60.0
-    return 30.0
+    if _has(title, _PROJECT) and title_context:
+        return 88.0
+    if _has(title, _LEAD) and title_context:
+        return 88.0
+    if _has(title, ("product manager", "продуктов менеджер")) and title_context:
+        return 78.0
+    if _has(title, _LEAD):
+        return 35.0
+    if _has(text[:2500], _ROLE_CONTEXT):
+        return 50.0
+    return 20.0
 
 
-def _hard_skills_score(text: str) -> tuple[float, list[str], list[str]]:
-    matched = [name for name, terms in _SKILL_GROUPS.items() if _has(text, terms)]
-    # Only assess capability groups actually requested in the vacancy.
-    requested = list(matched)
-    # Detect specialist requirements that are outside the candidate's stated stack.
-    gaps = [name for name, terms in _SPECIALIZED_GAPS.items() if _has(text, terms)]
-    if not requested and not gaps:
-        return 50.0, matched, gaps
-    coverage = 100.0 if requested else 45.0
-    penalty = min(45.0, len(gaps) * 9.0)
-    return max(0.0, round(coverage - penalty, 2)), matched, gaps
+def _hard_skills_score(text: str) -> tuple[float, list[str], list[str], list[str]]:
+    candidate_groups = list(_CANDIDATE_SKILLS.keys())
+    vacancy_groups = [name for name, terms in _CANDIDATE_SKILLS.items() if _has(text, terms)]
+    markers = ("требуется", "необходим", "обязательн", "опыт работы с", "опыт использования",
+               "уверенное знание", "знание ", "must have", "required", "proficient", "strong knowledge")
+    explicit_requirements = _has(text, markers)
+    required_groups = vacancy_groups if explicit_requirements else []
+    matched = [name for name in required_groups if name in candidate_groups]
+    gaps = [name for name, terms in _SPECIALIZED_GAPS.items()
+            if explicit_requirements and _has(text, terms)]
+    if required_groups:
+        coverage = 100.0 * len(matched) / len(required_groups)
+    else:
+        coverage = 65.0
+    penalty = min(60.0, len(gaps) * 15.0)
+    return max(0.0, round(coverage - penalty, 2)), matched, gaps, required_groups
 
 
 def _domain_score(text: str) -> float:
     groups = {
-        "analytics_data": ("аналитик", "аналитика", "analytics", "data", "bi", "dwh"),
-        "pricing_commercial": ("pricing", "ценообраз", "маржин", "коммерческ", "промо", "выручк"),
+        "analytics_data": ("аналитик", "аналитика", "analytics", "data analyst", "bi", "dwh"),
+        "pricing_commercial": ("pricing", "ценообраз", "маржин", "коммерческ аналит", "промоэффектив", "выручк"),
         "horeca_b2b": ("horeca", "ho-re-ca", "ресторан", "общественн питан", "b2b"),
-        "crm_customer": ("crm", "customer", "клиентск опыт", "контактн центр", "cx"),
-        "finance": ("финанс", "fintech", "банк", "страхован"),
-        "product_digital_ai": ("продукт", "product", "ai", "ии", "автоматизац", "цифров трансформац"),
+        "crm_customer": ("crm", "customer experience", "клиентск опыт", "контактн центр", "cx"),
+        "product_ai_automation": ("продуктов аналит", "product analytics", "ai", "ии", "llm", "автоматизац", "цифров трансформац"),
     }
     hits = sum(1 for terms in groups.values() if _has(text, terms))
-    return round(35.0 + hits * 13.0, 2) if hits else 25.0
+    return min(100.0, 30.0 + hits * 14.0) if hits else 20.0
 
 
 def _management_score(title: str, text: str) -> float:
-    leadership = _has(title, _ROLE_LEAD)
+    leadership = _has(title, _LEAD)
     people = _has(text, ("управление команд", "руководство команд", "в подчинении", "развитие сотрудников", "наставнич", "матричн управлен"))
     project = _has(text, ("управление проект", "ведение проекта", "руководство проект", "project management", "roadmap", "бюджет проекта"))
-    if leadership and (people or project):
-        return 100.0
-    if leadership:
+    if leadership and people:
+        return 95.0
+    if leadership and project:
         return 85.0
+    if leadership:
+        return 65.0
     if people or project:
-        return 75.0
-    if _has(title, _ROLE_ANALYST) or _has(title, ("senior", "ведущ", "старш")):
         return 60.0
-    return 35.0
+    if _has(title, _ANALYST) or _has(title, ("senior", "ведущ", "старш")):
+        return 55.0
+    return 25.0
 
 
 def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: dict[str, Any]) -> dict[str, Any]:
     title = _norm(vacancy.get("title"))
-    description = _norm(vacancy.get("description"))
-    text = " ".join(_norm(vacancy.get(k)) for k in (
-        "title", "description", "company", "location_raw", "html_text"
-    ))
-    keywords = criteria.get("keywords", {})
+    text = " ".join(_norm(vacancy.get(k)) for k in ("title", "description", "company", "location_raw", "html_text"))
+    candidate = criteria.get("candidate", {})
     salary_min = eligibility_meta.get("salary_min_rub")
     salary_max = eligibility_meta.get("salary_max_rub")
-    floor = int(criteria.get("candidate", {}).get("salary_floor_rub", 180000))
-    target = int(criteria.get("candidate", {}).get("salary_target_rub", 200000))
+    floor = int(candidate.get("salary_floor_rub", 180000))
+    target = int(candidate.get("salary_target_rub", 200000))
+    ceiling = int(candidate.get("salary_reference_ceiling_rub", 250000))
     if salary_min is None and salary_max is None:
-        salary_points = 70.0
+        salary_points = 65.0
     elif salary_min is not None and salary_min >= target:
-        salary_points = 100.0
+        salary_points = 100.0 if salary_min <= ceiling else 90.0
     elif salary_min is not None and salary_min >= floor and (salary_max or salary_min) >= target:
         salary_points = 90.0
     elif salary_min is not None and salary_min >= floor:
         salary_points = 80.0
+    elif salary_min is None and salary_max is not None and salary_max >= floor:
+        salary_points = 65.0
     else:
-        salary_points = 60.0
+        salary_points = 50.0
 
-    hard_points, matched_groups, specialist_gaps = _hard_skills_score(text)
-    domain_points = _domain_score(text)
-    role_points = _role_score(title, text)
-    management_points = _management_score(title, description)
+    hard_points, matched, gaps, required = _hard_skills_score(text)
     blocks = {
         "hard_skills": hard_points,
-        "domain": domain_points,
-        "role_level": role_points,
-        "management": management_points,
+        "domain": _domain_score(text),
+        "role_level": _role_score(title, text),
+        "management": _management_score(title, text),
         "salary": salary_points,
         "format_conditions": 100.0 if eligibility_meta.get("work_format") in ("remote", "hybrid") else 0.0,
     }
@@ -154,8 +153,14 @@ def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: d
         "score_unrounded": total,
         "score_blocks": blocks,
         "score_evidence": {
-            "matched_skill_groups": matched_groups,
-            "specialized_skill_gaps": specialist_gaps,
+            "candidate_skill_groups": candidate_groups_for_evidence(),
+            "matched_skill_groups": matched,
+            "required_skill_groups_detected": required,
+            "specialized_skill_gaps": gaps,
         },
         "recommendation": category,
     }
+
+
+def candidate_groups_for_evidence() -> list[str]:
+    return list(_CANDIDATE_SKILLS.keys())
