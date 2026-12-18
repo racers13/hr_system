@@ -1,0 +1,29 @@
+from __future__ import annotations
+
+from typing import Any
+
+
+def _match_score(text: str, terms: list[str]) -> float:
+    if not terms:
+        return 50.0
+    low = text.lower()
+    hits = sum(1 for term in terms if term.lower() in low)
+    return round(100.0 * hits / len(terms), 2)
+
+
+def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: dict[str, Any]) -> dict[str, Any]:
+    text = " ".join(str(vacancy.get(k) or "") for k in ("title", "description", "company", "location_raw"))
+    keywords = criteria.get("keywords", {})
+    blocks = {
+        "hard_skills": _match_score(text, keywords.get("hard_skills", [])),
+        "domain": _match_score(text, keywords.get("domain", [])),
+        "role_level": _match_score(text, keywords.get("role", [])),
+        "management": _match_score(text, keywords.get("management", [])),
+        "salary": 100.0 if eligibility_meta.get("salary_min_rub") is None else (100.0 if eligibility_meta.get("salary_min_rub", 0) >= 200000 else 0.0),
+        "format_conditions": 100.0 if eligibility_meta.get("work_format") in ("remote", "hybrid") else 0.0,
+    }
+    weights = criteria.get("weights", {})
+    total = sum(blocks[k] * float(weights.get(k, 0)) for k in blocks)
+    thresholds = criteria.get("thresholds", {})
+    category = "primary" if total >= float(thresholds.get("primary", 75)) else "secondary" if total >= float(thresholds.get("secondary", 60)) else "below_threshold"
+    return {"score": round(total, 2), "score_unrounded": total, "score_blocks": blocks, "recommendation": category}
