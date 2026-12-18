@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import yaml
 
@@ -15,6 +16,30 @@ from src.storage.output import deduplicate, write_run
 
 def read_yaml(path: str):
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
+    """Keep supplied seed URLs intact and expand configured directions into remote/hybrid searches."""
+    urls = list(seed_urls)
+    seen = set(seed_urls)
+    for seed in seed_urls:
+        parts = urlsplit(seed)
+        base_params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                       if k not in {"page", "salary", "work_format", "text", "search_period"}]
+        for direction in directions:
+            for work_format in ("REMOTE", "HYBRID"):
+                params = base_params + [
+                    ("text", direction),
+                    ("work_format", work_format),
+                    ("items_on_page", "100"),
+                    ("search_period", "14"),
+                ]
+                url = urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                  urlencode(params, doseq=True), parts.fragment))
+                if url not in seen:
+                    seen.add(url)
+                    urls.append(url)
+    return urls
 
 
 def run(config_path: str, source_filter: str | None = None, max_pages: int | None = None):
@@ -33,14 +58,14 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "duplicates": 0, "coverage": "incomplete",
     }
 
-    for source in source_config["sources"]:
+    seen_detail_urls: set[str] = set()\n    for source in source_config["sources"]:
         if not source.get("enabled") or (source_filter and source["name"] != source_filter):
             continue
         pagination = source["pagination"]
         delay = float(source.get("delay_seconds", 3))
         source_stats = SourceStats(source=source["name"])
 
-        for search_url in source.get("search_urls", []):
+        search_urls = build_search_urls(source.get("search_urls", []), search_directions) if source["platform"] == "hh" else source.get("search_urls", [])\n        stats.setdefault("search_urls_generated", {})[source["name"]] = len(search_urls)\n        for search_url in search_urls:
             page_limit = min(max_pages or pagination["max_pages"], pagination["max_pages"])
             for page in range(pagination["start_page"], pagination["start_page"] + page_limit):
                 url = client.with_page(search_url, pagination["page_parameter"], page)
