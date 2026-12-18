@@ -83,3 +83,59 @@ def test_data_engineer_with_unclaimed_stack_is_not_top_recommendation():
 
 def test_non_rub_salary_is_not_mistaken_for_rubles():
     assert parse_salary_rub({"currency": "KZT", "value": {"minValue": 1100000, "maxValue": 1700000}}) == (None, None)
+
+
+
+def test_generic_commercial_director_is_not_primary_match():
+    criteria = _criteria()
+    vacancy = {
+        "title": "Коммерческий директор",
+        "description": "Управление продажами, развитие клиентской базы, выполнение плана выручки. Удаленная работа.",
+    }
+    _, _, meta = evaluate(vacancy, criteria, source_format="remote")
+    result = score(vacancy, criteria, meta)
+    assert result["score_blocks"]["role_level"] < 50
+    assert result["recommendation"] != "primary"
+
+
+def test_it_manager_without_analytics_ai_or_pricing_context_is_not_primary():
+    criteria = _criteria()
+    vacancy = {
+        "title": "Руководитель отдела информационных технологий",
+        "description": "Поддержка инфраструктуры, администрирование сети и рабочих мест. Удаленная работа.",
+    }
+    _, _, meta = evaluate(vacancy, criteria, source_format="remote")
+    result = score(vacancy, criteria, meta)
+    assert result["score_blocks"]["role_level"] < 50
+    assert result["recommendation"] != "primary"
+
+
+def test_candidate_skill_overlap_is_explicit_and_specialist_gaps_are_penalized():
+    criteria = _criteria()
+    vacancy = {
+        "title": "Senior Data Analyst",
+        "description": "Обязательное знание SQL, Python, Power BI, ClickHouse, dbt и Spark. Удаленная работа.",
+    }
+    _, _, meta = evaluate(vacancy, criteria, source_format="remote")
+    result = score(vacancy, criteria, meta)
+    evidence = result["score_evidence"]
+    assert "sql" in evidence["required_skill_groups_detected"]
+    assert "sql" in evidence["candidate_skill_groups_found"]
+    assert {"clickhouse", "dbt", "big_data"}.issubset(set(evidence["specialized_skill_gaps"]))
+    assert result["score_blocks"]["hard_skills"] < 50
+
+
+def test_skill_mentions_without_requirement_block_do_not_claim_full_coverage():
+    criteria = _criteria()
+    vacancy = {
+        "title": "Senior Product Analyst",
+        "description": "Команда использует SQL, Python и BI. Удаленная работа.",
+    }
+    _, _, meta = evaluate(vacancy, criteria, source_format="remote")
+    result = score(vacancy, criteria, meta)
+    assert result["score_blocks"]["hard_skills"] == 65.0
+
+
+def test_domain_score_is_capped():
+    from src.scoring.score import _domain_score
+    assert _domain_score("data analytics pricing horeca crm finance ai product") <= 100
