@@ -73,7 +73,7 @@ def test_data_engineer_with_unclaimed_stack_is_not_top_recommendation():
     criteria = _criteria()
     vacancy = {
         "title": "Senior Data Engineer / DWH",
-        "description": "SQL, Python, ClickHouse, dbt, Airflow, Spark, Hadoop, DWH and ETL. Remote role.",
+        "description": "Требуется опыт работы с SQL, Python, ClickHouse, dbt, Airflow, Spark, Hadoop, DWH и ETL. Remote role.",
     }
     _, _, meta = evaluate(vacancy, criteria, source_format="remote")
     result = score(vacancy, criteria, meta)
