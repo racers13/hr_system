@@ -8,6 +8,7 @@ on:
       - "src/finalize_catalog.py"
       - "config/criteria.yml"
       - "tests/test_finalization.py"
+      - ".github/workflows/finalize-catalog.yml"
 permissions:
   contents: write
 concurrency:
