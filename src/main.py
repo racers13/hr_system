@@ -27,7 +27,7 @@ def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
         base_params = [
             (key, value)
             for key, value in parse_qsl(parts.query, keep_blank_values=True)
-            if key not in {"page", "salary", "work_format", "text", "search_period"}
+            if key not in {"page", "salary", "work_format", "text", "search_period", "items_on_page"}
         ]
         for direction in directions:
             for work_format in ("REMOTE", "HYBRID"):
