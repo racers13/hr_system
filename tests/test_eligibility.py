@@ -23,7 +23,7 @@ def test_non_rub_salary_is_not_mistaken_for_rubles():
 
 def test_remote_salary_unspecified_is_accepted():
     ok, reasons, meta = evaluate(
-        {"title": "Data Lead", "description": "Удалённая работа", "salary_raw": None},
+        {"active_status": "active", "title": "Data Lead", "description": "Удалённая работа", "salary_raw": None},
         criteria(),
     )
     assert ok
@@ -33,6 +33,7 @@ def test_remote_salary_unspecified_is_accepted():
 
 def test_hybrid_and_experience_range():
     ok, reasons, meta = evaluate({
+        "active_status": "active",
         "title": "Руководитель аналитики",
         "description": "Гибридный формат. Опыт работы 3-6 лет.",
         "salary_raw": "от 200 000 руб.",
@@ -44,6 +45,7 @@ def test_hybrid_and_experience_range():
 
 def test_office_vacancy_is_rejected():
     ok, reasons, _ = evaluate({
+        "active_status": "active",
         "title": "Data Lead",
         "description": "Работа в офисе",
         "salary_raw": "от 250 000 руб.",
@@ -54,6 +56,7 @@ def test_office_vacancy_is_rejected():
 
 def test_experience_below_minimum_is_rejected():
     ok, reasons, _ = evaluate({
+        "active_status": "active",
         "title": "Data Lead",
         "description": "Удалённо. Опыт от 2 лет.",
         "salary_raw": "от 250 000 руб.",
@@ -65,6 +68,7 @@ def test_experience_below_minimum_is_rejected():
 
 def test_upper_only_salary_at_floor_is_accepted():
     ok, reasons, meta = evaluate({
+        "active_status": "active",
         "title": "Data Lead",
         "description": "Удалённо",
         "salary_raw": "до 250 000 руб.",
@@ -77,6 +81,7 @@ def test_upper_only_salary_at_floor_is_accepted():
 
 def test_salary_range_starting_below_floor_is_rejected():
     ok, reasons, _ = evaluate({
+        "active_status": "active",
         "title": "Data Lead",
         "description": "Удалённо",
         "salary_raw": "от 180 000 до 250 000 руб.",
@@ -87,6 +92,7 @@ def test_salary_range_starting_below_floor_is_rejected():
 
 def test_upper_only_salary_below_floor_is_rejected():
     ok, reasons, _ = evaluate({
+        "active_status": "active",
         "title": "Data Lead",
         "description": "Удалённо",
         "salary_raw": "до 190 000 руб.",
