@@ -33,10 +33,10 @@ def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
         except (TypeError, ValueError):
             return None, None
 
-    text = _plain(value).lower().replace("\\u00a0", " ").replace("ё", "е")
+    text = _plain(value).lower().replace(chr(160), " ").replace("ё", "е")
     if not text:
         return None, None
-    nums = [int(x.replace(" ", "")) for x in re.findall(r"\\d[\\d ]{2,}", text)]
+    nums = [int(x.replace(" ", "")) for x in re.findall(r"\d[\d ]{2,}", text)]
     nums = [n for n in nums if 10000 <= n <= 100000000]
     if not nums:
         return None, None
@@ -57,9 +57,9 @@ def classify_format(text: str) -> str | None:
 def _experience_min(text: str) -> int | None:
     low = text.lower().replace("ё", "е")
     patterns = (
-        r"(?:опыт\\s+работы\\s*)?(?:не менее|от)\\s*(\\d+)\\s*(?:до\\s*(\\d+)\\s*)?(?:лет|года|год)",
-        r"(\\d+)\\s*[-–]\\s*(\\d+)\\s*(?:лет|года|год)",
-        r"(\\d+)\\s*\\+\\s*(?:лет|года|год)",
+        r"(?:опыт\s+работы\s*)?(?:не менее|от)\s*(\d+)\s*(?:до\s*(\d+)\s*)?(?:лет|года|год)",
+        r"(\d+)\s*[-–]\s*(\d+)\s*(?:лет|года|год)",
+        r"(\d+)\s*\+\s*(?:лет|года|год)",
     )
     for pattern in patterns:
         match = re.search(pattern, low)
