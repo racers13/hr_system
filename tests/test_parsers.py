@@ -50,7 +50,7 @@ def test_hirehi_listing_cards_are_found():
     html = '<a href="/management/product-manager-for-last-mile-delivery-400704">Fleetlery сегодня product manager for last-mile delivery</a>'
     rows = parse_listing(html, "https://hirehi.ru/")
     assert len(rows) == 1
-    assert rows[0]["url"].endswith("/400704")
+    assert rows[0]["url"].endswith("-400704")
 
 
 def test_hirehi_detail_extracts_fields():
