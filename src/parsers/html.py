@@ -41,11 +41,11 @@ def _hirehi_vacancy_url(url: str) -> bool:
     if not parts.netloc.lower().endswith("hirehi.ru"):
         return False
     segments = [x for x in parts.path.split("/") if x]
-    return len(segments) == 2 and bool(re.search(r"-\\d+$", segments[-1]))
+    return len(segments) == 2 and bool(re.search(r"-\d+$", segments[-1]))
 
 
 def _hirehi_lines(soup: BeautifulSoup) -> list[str]:
-    return [x.strip() for x in soup.get_text("\\n", strip=True).splitlines() if x.strip()]
+    return [x.strip() for x in soup.get_text("\n", strip=True).splitlines() if x.strip()]
 
 
 def _line_after(lines: list[str], label: str) -> str | None:
@@ -59,7 +59,7 @@ def _line_after(lines: list[str], label: str) -> str | None:
 def _section_text(soup: BeautifulSoup, heading: str) -> str | None:
     target = heading.lower()
     for node in soup.find_all(["h2", "h3", "strong", "b"]):
-        if _text(node).lower().rstrip(":") == target:
+        if (_text(node) or "").lower().rstrip(":") == target:
             chunks = []
             for sibling in node.find_all_next():
                 if sibling.name in {"h2", "h3"}:
@@ -134,7 +134,7 @@ def _parse_hirehi_detail(soup: BeautifulSoup, data: dict[str, Any]) -> None:
         data["description"] = " ".join(sections.values())
 
     experience_text = " ".join((data.get("requirements") or "", data.get("description") or ""))
-    match = re.search(r"(?:at least|не менее|от)\\s*(\\d+)\\s*(?:years?|лет|года|год)", experience_text, re.I)
+    match = re.search(r"(?:at least|не менее|от)\s*(\d+)\s*(?:years?|лет|года|год)", experience_text, re.I)
     if match:
         data["experience_raw"] = match.group(0)
 
