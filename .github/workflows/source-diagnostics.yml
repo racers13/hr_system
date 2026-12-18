@@ -1,0 +1,37 @@
+name: Live source HTML diagnostics
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Public source to inspect"
+        required: true
+        type: choice
+        options:
+          - hhru_remote_seed
+          - hirehi_html
+      max_cards:
+        description: "Maximum detail pages to inspect (1-20)"
+        required: true
+        default: "5"
+        type: string
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Fetch and inspect live HTML
+        run: python -m scripts.diagnose_sources --source "${{ inputs.source }}" --max-cards "${{ inputs.max_cards }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-diagnostic-${{ inputs.source }}-${{ github.run_number }}
+          path: data/diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
