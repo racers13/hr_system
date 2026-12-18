@@ -1,6 +1,13 @@
 name: Finalize and score vacancy catalogue
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/scoring/**"
+      - "src/finalize_catalog.py"
+      - "config/criteria.yml"
+      - "tests/test_finalization.py"
 permissions:
   contents: write
 concurrency:
