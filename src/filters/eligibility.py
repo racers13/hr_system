@@ -79,7 +79,7 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
         status = vacancy.get("active_status", "unknown")
         if status != "active":
             reasons.append("vacancy_inactive" if status == "inactive" else "vacancy_status_unconfirmed")
-    body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw", "geo_constraints"))
+    body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw", "geo_constraints", "work_format_raw", "country_raw"))
 
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
     floor = int(candidate.get("salary_floor_rub", 200000))
