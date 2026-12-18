@@ -27,7 +27,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "pages_requested": 0, "pages_parsed": 0, "cards_found": 0,
         "detail_pages_requested": 0, "detail_pages_fetched": 0,
         "blocked_sources": [], "errors": [], "duplicates": 0,
-        "eligible_before_scoring": 0, "coverage": "incomplete",
+        "eligible_before_scoring": 0, "cards_checked": 0,\n        "exclusion_counts": {}, "excluded_vacancies": [], "below_threshold_count": 0,\n        "coverage": "incomplete",
     }
 
     for source in source_config["sources"]:
