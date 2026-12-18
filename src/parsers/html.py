@@ -41,7 +41,8 @@ def _hirehi_vacancy_url(url: str) -> bool:
     if not parts.netloc.lower().endswith("hirehi.ru"):
         return False
     segments = [x for x in parts.path.split("/") if x]
-    return len(segments) == 2 and bool(re.search(r"-\d+$", segments[-1]))
+    reserved = {"blog", "companies", "company", "salary", "game", "candidate", "candidates", "recruiter", "recruiters", "resume", "login", "register", "mcp", "api"}
+    return len(segments) == 2 and segments[0].lower() not in reserved and bool(re.search(r"-\d+$", segments[-1]))
 
 
 def _hirehi_lines(soup: BeautifulSoup) -> list[str]:
