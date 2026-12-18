@@ -80,7 +80,7 @@ def _hard_skills_score(text: str) -> tuple[float, list[str], list[str], list[str
         coverage = 100.0 * len(matched) / len(required_groups)
     else:
         coverage = 65.0
-    penalty = min(60.0, len(gaps) * 15.0)
+    penalty = min(70.0, len(gaps) * 20.0)
     return max(0.0, round(coverage - penalty, 2)), matched, gaps, required_groups
 
 
@@ -90,10 +90,10 @@ def _domain_score(text: str) -> float:
         "pricing_commercial": ("pricing", "ценообраз", "маржин", "коммерческ аналит", "промоэффектив", "выручк"),
         "horeca_b2b": ("horeca", "ho-re-ca", "ресторан", "общественн питан", "b2b"),
         "crm_customer": ("crm", "customer experience", "клиентск опыт", "контактн центр", "cx"),
-        "product_ai_automation": ("продуктов аналит", "product analytics", "ai", "ии", "llm", "автоматизац", "цифров трансформац"),
+        "product_ai_automation": ("продуктов аналит", "product analyst", "product analytics", "ai", "ии", "llm", "автоматизац", "цифров трансформац"),
     }
     hits = sum(1 for terms in groups.values() if _has(text, terms))
-    return min(100.0, 30.0 + hits * 14.0) if hits else 20.0
+    return min(100.0, 35.0 + hits * 15.0) if hits else 20.0
 
 
 def _management_score(title: str, text: str) -> float:
