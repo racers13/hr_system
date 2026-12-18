@@ -36,10 +36,14 @@ def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
     text = _plain(value).lower().replace(chr(160), " ").replace("ё", "е")
     if not text:
         return None, None
-    nums = [int(x.replace(" ", "")) for x in re.findall(r"\d[\d ]{2,}", text)]
+    if re.search(r"\\b(usd|eur|gbp|kzt|byn|доллар|евро|тенге)\\b", text):
+        return None, None
+    nums = [int(x.replace(" ", "")) for x in re.findall(r"\\d[\\d ]{2,}", text)]
     nums = [n for n in nums if 10000 <= n <= 100000000]
     if not nums:
         return None, None
+    if re.search(r"\\bдо\\b", text) and not re.search(r"\\bот\\b", text):
+        return None, max(nums)
     return min(nums), max(nums)
 
 
