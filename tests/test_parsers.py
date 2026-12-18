@@ -21,3 +21,21 @@ def test_deduplicate_by_vacancy_id():
         {"url": "https://hh.ru/vacancy/10", "title": "A copy"},
     ])
     assert len(rows) == 1 and count == 1
+
+
+
+def test_detail_detects_closed_vacancy():
+    item = parse_detail("<html><body><h1>Analyst</h1><main>Вакансия закрыта</main></body></html>", "https://example.test/vacancy/77")
+    assert item["active_status"] == "inactive"
+
+
+def test_detail_detects_apply_action_as_active():
+    html = '<html><body><h1>Analyst</h1><button data-qa="vacancy-response-link-top">Откликнуться</button></body></html>'
+    item = parse_detail(html, "https://example.test/vacancy/77")
+    assert item["active_status"] == "active"
+
+
+def test_detail_extracts_geo_restrictions():
+    html = "<html><body><h1>Analyst</h1><main>Удалённая работа. Работа из России. Только для резидентов РФ.</main></body></html>"
+    item = parse_detail(html, "https://example.test/vacancy/77")
+    assert item["geo_constraints"]
