@@ -19,13 +19,16 @@ def read_yaml(path: str):
 
 
 def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
-    """Keep supplied seed URLs intact and expand configured directions into remote/hybrid searches."""
+    """Keep supplied seed URLs intact and expand directions into remote/hybrid searches."""
     urls = list(seed_urls)
     seen = set(seed_urls)
     for seed in seed_urls:
         parts = urlsplit(seed)
-        base_params = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
-                       if k not in {"page", "salary", "work_format", "text", "search_period"}]
+        base_params = [
+            (key, value)
+            for key, value in parse_qsl(parts.query, keep_blank_values=True)
+            if key not in {"page", "salary", "work_format", "text", "search_period"}
+        ]
         for direction in directions:
             for work_format in ("REMOTE", "HYBRID"):
                 params = base_params + [
@@ -34,8 +37,10 @@ def build_search_urls(seed_urls: list[str], directions: list[str]) -> list[str]:
                     ("items_on_page", "100"),
                     ("search_period", "14"),
                 ]
-                url = urlunsplit((parts.scheme, parts.netloc, parts.path,
-                                  urlencode(params, doseq=True), parts.fragment))
+                url = urlunsplit((
+                    parts.scheme, parts.netloc, parts.path,
+                    urlencode(params, doseq=True), parts.fragment,
+                ))
                 if url not in seen:
                     seen.add(url)
                     urls.append(url)
@@ -46,7 +51,12 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
     settings = read_yaml(config_path)
     source_config = read_yaml(settings["sources_file"])
     criteria = read_yaml(settings["criteria_file"])
-    client = HtmlClient(settings["user_agent"], settings["timeout_seconds"], settings.get("max_retries", 2))
+    query_config = read_yaml(settings["search_queries_file"]) if settings.get("search_queries_file") else {}
+    search_directions = query_config.get("search_directions", [])
+    client = HtmlClient(
+        settings["user_agent"], settings["timeout_seconds"],
+        settings.get("max_retries", 2),
+    )
     records = []
     stats = {
         "started_at": datetime.now(timezone.utc).isoformat(),
@@ -55,17 +65,24 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
         "cards_checked": 0, "eligible_before_scoring": 0,
         "below_threshold_count": 0, "exclusion_counts": {},
         "excluded_vacancies": [], "blocked_sources": [], "errors": [],
-        "duplicates": 0, "coverage": "incomplete",
+        "duplicates": 0, "listing_duplicates_skipped": 0,
+        "coverage": "incomplete",
     }
+    seen_detail_urls: set[str] = set()
 
-    seen_detail_urls: set[str] = set()\n    for source in source_config["sources"]:
+    for source in source_config["sources"]:
         if not source.get("enabled") or (source_filter and source["name"] != source_filter):
             continue
         pagination = source["pagination"]
         delay = float(source.get("delay_seconds", 3))
         source_stats = SourceStats(source=source["name"])
+        if source["platform"] == "hh":
+            search_urls = build_search_urls(source.get("search_urls", []), search_directions)
+        else:
+            search_urls = source.get("search_urls", [])
+        stats.setdefault("search_urls_generated", {})[source["name"]] = len(search_urls)
 
-        search_urls = build_search_urls(source.get("search_urls", []), search_directions) if source["platform"] == "hh" else source.get("search_urls", [])\n        stats.setdefault("search_urls_generated", {})[source["name"]] = len(search_urls)\n        for search_url in search_urls:
+        for search_url in search_urls:
             page_limit = min(max_pages or pagination["max_pages"], pagination["max_pages"])
             for page in range(pagination["start_page"], pagination["start_page"] + page_limit):
                 url = client.with_page(search_url, pagination["page_parameter"], page)
@@ -99,6 +116,12 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                     detail_url = card.get("url")
                     if not detail_url:
                         continue
+                    normalized_url = detail_url.split("?")[0].rstrip("/")
+                    if normalized_url in seen_detail_urls:
+                        stats["listing_duplicates_skipped"] += 1
+                        continue
+                    seen_detail_urls.add(normalized_url)
+
                     stats["detail_pages_requested"] += 1
                     source_stats.detail_pages_requested += 1
                     detail_result = client.get(detail_url, delay=delay)
@@ -112,7 +135,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
                     stats["detail_pages_fetched"] += 1
                     source_stats.detail_pages_fetched += 1
                     vacancy = parse_detail(detail_result.html, detail_url)
-                    vacancy = {**card, **{k: v for k, v in vacancy.items() if v}}
+                    vacancy = {**card, **{key: value for key, value in vacancy.items() if value}}
                     vacancy["source"] = source["platform"]
 
                     stats["cards_checked"] += 1
@@ -154,6 +177,7 @@ def run(config_path: str, source_filter: str | None = None, max_pages: int | Non
     output = write_run(records, stats, settings["output_dir"])
     print(
         f"Coverage={stats['coverage']} | pages={stats['pages_parsed']}/{stats['pages_requested']} "
+        f"| searches={sum(stats.get('search_urls_generated', {}).values())} "
         f"| cards={stats['cards_found']} | details={stats['detail_pages_fetched']}/{stats['detail_pages_requested']} "
         f"| checked={stats['cards_checked']} | recommendations={len(records)} | report={output}"
     )
