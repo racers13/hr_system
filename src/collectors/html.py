@@ -46,8 +46,9 @@ class HtmlClient:
     @staticmethod
     def with_page(url: str, parameter: str, page: int) -> str:
         parts = urlsplit(url)
-        query = dict(parse_qsl(parts.query, keep_blank_values=True))
-        query[parameter] = str(page)
+        # Preserve repeated search_field and other multi-value query parameters.
+        query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != parameter]
+        query.append((parameter, str(page)))
         return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query, doseq=True), parts.fragment))
 
     def get(self, url: str, delay: float = 0.0) -> FetchResult:
