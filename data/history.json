@@ -3,8 +3,8 @@
   "vacancies": {
     "id:140647748": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140647748",
       "title": "Администратор переписок в онлайн-фотостудию",
@@ -63,8 +63,8 @@
     },
     "id:140603888": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140603888",
       "title": "Страховой агент",
@@ -73,8 +73,8 @@
     },
     "id:140591018": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140591018",
       "title": "Senior backend developer (PHP, Symfony) в Fintech",
@@ -823,8 +823,8 @@
     },
     "id:140599602": {
       "first_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "last_seen_at": "2026-12-18T03:44:44.150435+00:00",
-      "seen_count": 1,
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 2,
       "emailed_at": null,
       "url": "https://hh.ru/vacancy/140599602",
       "title": "AI Integration Engineer",
@@ -2840,7 +2840,157 @@
       "title": "Оператор контактного центра клиентского сервиса",
       "company": "билайн: Call-центр",
       "source": "hh"
+    },
+    "id:139689521": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/139689521",
+      "title": "Менеджер (продажи)",
+      "company": "Тренд Недвижимость",
+      "source": "hh"
+    },
+    "id:136203367": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/136203367",
+      "title": "Консультант по выбору IT-курсов",
+      "company": "Онлайн-школа Тетрика",
+      "source": "hh"
+    },
+    "id:140619812": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140619812",
+      "title": "QA Engineer manual",
+      "company": "eXpress",
+      "source": "hh"
+    },
+    "id:140631095": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140631095",
+      "title": "Специалист по тестированию / QA Engineer",
+      "company": "Ведита",
+      "source": "hh"
+    },
+    "id:140651986": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140651986",
+      "title": "Специалист по тестированию",
+      "company": "Ростелеком Информационные Технологии",
+      "source": "hh"
+    },
+    "id:140599927": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140599927",
+      "title": "Программист C#",
+      "company": "ЮНИСТРИМ БАНК",
+      "source": "hh"
+    },
+    "id:140612635": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140612635",
+      "title": "Старший инженер по тестированию",
+      "company": "РТЛабс",
+      "source": "hh"
+    },
+    "id:140606022": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140606022",
+      "title": "DevOps-инженер",
+      "company": "Инновационные технологии",
+      "source": "hh"
+    },
+    "id:140623278": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140623278",
+      "title": "QA Engineer (API / Backend) · Middle / Senior",
+      "company": "COMPETO LLC",
+      "source": "hh"
+    },
+    "id:140619858": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140619858",
+      "title": "AI инженер \\ Backend developer",
+      "company": "Selecty",
+      "source": "hh"
+    },
+    "id:140607417": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140607417",
+      "title": "Fullstack-разработчик",
+      "company": "Профессиональные правовые системы",
+      "source": "hh"
+    },
+    "id:140619361": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140619361",
+      "title": "Backend-разработчик",
+      "company": "Мария Всевалерьева",
+      "source": "hh"
+    },
+    "id:140603499": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140603499",
+      "title": "NLP/LLM Engineer",
+      "company": "Инновационные технологии",
+      "source": "hh"
+    },
+    "id:140484384": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140484384",
+      "title": "PHP-разработчик middle+/senior",
+      "company": "Свик",
+      "source": "hh"
+    },
+    "id:140653764": {
+      "first_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "last_seen_at": "2026-12-18T04:05:40.945432+00:00",
+      "seen_count": 1,
+      "emailed_at": null,
+      "url": "https://hh.ru/vacancy/140653764",
+      "title": "Senior Frontend/Fullstack-разработчик (JavaScript, Symfony, ИИ-автоматизации)",
+      "company": "Элитные квартиры VIPFLAT",
+      "source": "hh"
     }
   },
-  "updated_at": "2026-12-18T03:44:44.150435+00:00"
+  "updated_at": "2026-12-18T04:05:40.945432+00:00"
 }
