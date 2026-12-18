@@ -7,6 +7,7 @@ candidate:
   exclude_agencies: true
   minimum_experience_years: 3
   maximum_experience_years: 6
+  require_confirmed_active: true
 
 weights:
   hard_skills: 0.30
