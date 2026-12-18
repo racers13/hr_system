@@ -3,7 +3,9 @@ import yaml
 
 
 def criteria():
-    return yaml.safe_load(open("config/criteria.yml", encoding="utf-8"))
+    data = yaml.safe_load(open("config/criteria.yml", encoding="utf-8"))
+    data["candidate"]["require_confirmed_active"] = False
+    return data
 
 
 def test_salary_range():
@@ -99,3 +101,17 @@ def test_upper_only_salary_below_floor_is_rejected():
     }, criteria())
     assert not ok
     assert "salary_below_floor" in reasons
+
+
+
+def test_unknown_active_status_is_rejected():
+    rules = criteria()
+    rules["candidate"]["require_confirmed_active"] = True
+    ok, reasons, _ = evaluate({
+        "title": "Data Lead",
+        "description": "Удалённая работа",
+        "salary_raw": None,
+        "active_status": "unknown",
+    }, rules)
+    assert not ok
+    assert "vacancy_status_unconfirmed" in reasons
