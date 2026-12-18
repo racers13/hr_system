@@ -1,0 +1,6 @@
+sources_file: config/sources.yml
+criteria_file: config/criteria.yml
+output_dir: data/runs
+user_agent: "HRSystemVacancyCollector/0.1 (contact: repository owner)"
+timeout_seconds: 25
+max_retries: 2
