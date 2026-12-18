@@ -13,14 +13,30 @@ def _plain(value: Any) -> str:
 
 
 def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
-    text = _plain(value).lower().replace("\u00a0", " ")
+    if isinstance(value, dict):
+        currency = str(value.get("currency") or value.get("currencyCode") or "").upper()
+        if currency and currency not in {"RUR", "RUB"}:
+            return None, None
+        raw = value.get("value", value)
+        if isinstance(raw, dict):
+            low = raw.get("minValue", raw.get("value"))
+            high = raw.get("maxValue", raw.get("value"))
+            try:
+                lo = int(float(low)) if low is not None else None
+                hi = int(float(high)) if high is not None else lo
+                return lo, hi
+            except (TypeError, ValueError):
+                return None, None
+        try:
+            number = int(float(raw))
+            return number, number
+        except (TypeError, ValueError):
+            return None, None
+
+    text = _plain(value).lower().replace("\\u00a0", " ").replace("ё", "е")
     if not text:
         return None, None
-    nums = [int(x.replace(" ", "")) for x in re.findall(r"\d[\d ]{2,}", text)]
-    if not nums:
-        return None, None
-    # Avoid treating monthly/hourly metadata as a salary figure; the source
-    # text is retained for manual verification in the report.
+    nums = [int(x.replace(" ", "")) for x in re.findall(r"\\d[\\d ]{2,}", text)]
     nums = [n for n in nums if 10000 <= n <= 100000000]
     if not nums:
         return None, None
@@ -28,13 +44,27 @@ def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
 
 
 def classify_format(text: str) -> str | None:
-    low = text.lower()
-    if any(x in low for x in ("удалённо", "удаленно", "remote", "дистанционно")):
+    low = text.lower().replace("ё", "е")
+    if any(x in low for x in ("удален", "дистанцион", "remote", "work from home", "wfh")):
         return "remote"
     if any(x in low for x in ("гибрид", "hybrid")):
         return "hybrid"
-    if any(x in low for x in ("офис", "на месте работодателя", "office")):
+    if any(x in low for x in ("офис", "на месте работодателя", "office", "очно")):
         return "office"
+    return None
+
+
+def _experience_min(text: str) -> int | None:
+    low = text.lower().replace("ё", "е")
+    patterns = (
+        r"(?:опыт\\s+работы\\s*)?(?:не менее|от)\\s*(\\d+)\\s*(?:до\\s*(\\d+)\\s*)?(?:лет|года|год)",
+        r"(\\d+)\\s*[-–]\\s*(\\d+)\\s*(?:лет|года|год)",
+        r"(\\d+)\\s*\\+\\s*(?:лет|года|год)",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, low)
+        if match:
+            return int(match.group(1))
     return None
 
 
@@ -42,15 +72,15 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
     candidate = criteria.get("candidate", {})
     reasons: list[str] = []
     body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw"))
-    low = body.lower()
 
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
+    floor = int(candidate.get("salary_floor_rub", 200000))
     if salary_min is None:
         if not candidate.get("allow_salary_unspecified", True):
             reasons.append("salary_not_specified")
-    elif salary_min < int(candidate.get("salary_floor_rub", 200000)):
-        # Upper-only ranges are acceptable only when their maximum reaches the floor.
-        if salary_max is None or salary_max < int(candidate.get("salary_floor_rub", 200000)):
+    elif salary_min < floor:
+        # A range with only an upper bound is acceptable only if its ceiling reaches the floor.
+        if salary_max is None or salary_max < floor:
             reasons.append("salary_below_floor")
 
     fmt = classify_format(body)
@@ -60,10 +90,8 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
     elif fmt is None:
         reasons.append("work_format_not_confirmed")
 
-    exp_match = re.search(r"(?:от|from)\s*(\d+)\s*(?:до|[-–])?\s*(\d+)?\s*(?:лет|года|years?)?", low)
-    experience = None
-    if exp_match:
-        experience = int(exp_match.group(1))
+    experience = _experience_min(body)
+    if experience is not None:
         if experience < int(candidate.get("minimum_experience_years", 3)):
             reasons.append("experience_below_minimum")
         if experience > int(candidate.get("maximum_experience_years", 6)):
