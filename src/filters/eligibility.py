@@ -75,7 +75,11 @@ def _experience_min(text: str) -> int | None:
 def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]]:
     candidate = criteria.get("candidate", {})
     reasons: list[str] = []
-    body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw"))
+    if candidate.get("require_confirmed_active", True):
+        status = vacancy.get("active_status", "unknown")
+        if status != "active":
+            reasons.append("vacancy_inactive" if status == "inactive" else "vacancy_status_unconfirmed")
+    body = " ".join(_plain(vacancy.get(k)) for k in ("title", "description", "location_raw", "experience_raw", "salary_raw", "geo_constraints"))
 
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
     floor = int(candidate.get("salary_floor_rub", 200000))
@@ -106,4 +110,6 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any]) -> tuple[bool, l
         "salary_max_rub": salary_max,
         "work_format": fmt,
         "experience_min_years": experience,
+        "active_status": vacancy.get("active_status", "unknown"),
+        "geo_constraints": vacancy.get("geo_constraints", []),
     }
