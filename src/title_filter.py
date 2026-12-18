@@ -8,21 +8,29 @@ def _norm(value: str) -> str:
     return re.sub(r"\s+", " ", str(value or "").lower().replace("ё", "е")).strip()
 
 
+def _contains(value: str, term: str) -> bool:
+    term = _norm(term)
+    if not term:
+        return False
+    # Short English abbreviations and "data" must be standalone tokens.
+    if term in {"ai", "ml", "bi", "data"}:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", value))
+    return term in value
+
+
 def match_vacancy_title(title: str, config: dict[str, Any]) -> tuple[bool, list[str]]:
-    """Match titles by broad role keywords; executive titles need stack context."""
+    """Match relevant vacancy titles; executive titles need domain context."""
     value = _norm(title)
     if not value:
         return False, []
     excluded = [_norm(x) for x in config.get("exclude_any", [])]
-    if any(term and term in value for term in excluded):
+    if any(term and _contains(value, term) for term in excluded):
         return False, []
-
-    matches = [_norm(term) for term in config.get("include_any", []) if _norm(term) in value]
+    matches = [_norm(term) for term in config.get("include_any", []) if _contains(value, term)]
     if matches:
         return True, matches
-
-    executive = [_norm(term) for term in config.get("executive_titles", []) if _norm(term) in value]
-    context = [_norm(term) for term in config.get("executive_context", []) if _norm(term) in value]
+    executive = [_norm(term) for term in config.get("executive_titles", []) if _contains(value, term)]
+    context = [_norm(term) for term in config.get("executive_context", []) if _contains(value, term)]
     if executive and context:
         return True, list(dict.fromkeys(executive + context))
     return False, []

@@ -2,10 +2,18 @@ from src.title_filter import match_vacancy_title
 
 
 CONFIG = {
-    "include_any": ["аналитик", "цен", "проект", "analyst", "pric", "project", "data"],
-    "executive_titles": ["ceo", "cpo", "head of", "директор"],
-    "executive_context": ["analytics", "аналит", "data", "pricing", "цен", "ai", "product", "продукт", "automation"],
-    "exclude_any": ["junior analyst", "младший аналитик"],
+    "include_any": [
+        "аналитик", "аналитика", "цен", "проект", "analyst", "pric",
+        "project", "data", "ai", "ml", "product",
+    ],
+    "executive_titles": ["ceo", "cpo", "head of", "директор", "lead"],
+    "executive_context": [
+        "analytics", "аналит", "data", "pricing", "цен", "ai",
+        "product", "продукт", "automation", "bi",
+    ],
+    "exclude_any": [
+        "junior", "intern", "младший", "стажер", "стажёр", "проектировщик",
+    ],
 }
 
 
@@ -38,5 +46,24 @@ def test_unrelated_executive_is_rejected():
     assert not match_vacancy_title("CEO Retail Operations", CONFIG)[0]
 
 
-def test_junior_exclusion():
+def test_junior_and_intern_exclusion():
     assert not match_vacancy_title("Junior Analyst", CONFIG)[0]
+    assert not match_vacancy_title("Intern Data Analyst", CONFIG)[0]
+    assert not match_vacancy_title("Младший аналитик", CONFIG)[0]
+
+
+def test_short_tokens_do_not_match_inside_other_words():
+    assert not match_vacancy_title("Financial Manager (fashion retail)", CONFIG)[0]
+    assert not match_vacancy_title("Retail Operations Lead", CONFIG)[0]
+    assert match_vacancy_title("AI Product Lead", CONFIG)[0]
+    assert match_vacancy_title("ML Product Manager", CONFIG)[0]
+
+
+def test_engineering_project_designer_is_rejected():
+    assert not match_vacancy_title("Инженер-проектировщик ВК", CONFIG)[0]
+    assert not match_vacancy_title("Ведущий инженер-проектировщик", CONFIG)[0]
+
+
+def test_relevant_ai_and_product_roles_are_retained():
+    assert match_vacancy_title("AI & Technology Transformation Lead", CONFIG)[0]
+    assert match_vacancy_title("Product Manager", CONFIG)[0]

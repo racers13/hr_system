@@ -1,4 +1,4 @@
-# Vacancy title discovery. Executive titles require a relevant domain context.
+# Vacancy title discovery. Executive titles require relevant domain context.
 include_any:
   - "аналитик"
   - "аналитика"
@@ -15,7 +15,6 @@ include_any:
   - "цен"
   - "price"
   - "pric"
-  - "pricing"
   - "проект"
   - "project"
   - "program manager"
@@ -80,5 +79,9 @@ executive_context:
 exclude_any:
   - "аналитик-стажер"
   - "intern analyst"
-  - "junior analyst"
-  - "младший аналитик"
+  - "junior"
+  - "intern"
+  - "младший"
+  - "стажер"
+  - "стажёр"
+  - "проектировщик"
