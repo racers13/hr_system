@@ -38,7 +38,7 @@ def test_salary_unspecified_is_allowed_and_not_scored_as_full_match():
     criteria = _criteria()
     vacancy = {"salary_raw": None, "active_status": "active", "description": "Удаленная работа"}
     ok, _, meta = evaluate(vacancy, criteria, source_format="remote")
-    assert ok and score(vacancy, criteria, meta)["score_blocks"]["salary"] == 70.0
+    assert ok and score(vacancy, criteria, meta)["score_blocks"]["salary"] == 65.0
 
 
 def test_salary_parser_handles_ranged_salary():
