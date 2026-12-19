@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from bs4 import BeautifulSoup
 
 from src.collectors.html import HtmlClient
 from src.parsers.html import parse_listing, parse_detail
@@ -22,6 +23,15 @@ def read_yaml(path: str) -> dict[str, Any]:
 def vacancy_id(url: str) -> str | None:
     match = re.search(r"/vacancy/(\d+)", str(url))
     return match.group(1) if match else None
+
+
+def has_next_listing_page(html: str) -> bool | None:
+    """Return True/False when HH pagination is visible, otherwise None."""
+    soup = BeautifulSoup(html, "lxml")
+    if not soup.select('[data-qa="pager-page"]'):
+        return None
+    next_link = soup.select_one('[data-qa="pager-next"]')
+    return bool(next_link and next_link.get("href"))
 
 
 def load_registry(path: Path) -> dict[str, Any]:
@@ -58,6 +68,7 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
         "unique_ids_in_scan": 0, "baseline_ids": 0, "already_known_ids": 0,
         "new_ids": 0, "title_matches": 0, "title_rejected": 0,
         "details_fetched": 0, "detail_errors": [], "listing_errors": [],
+        "searches_total": 0, "searches_completed": 0, "searches_unverified": 0,
         "coverage": "incomplete",
     }
     scan: dict[str, dict[str, Any]] = {}
@@ -70,7 +81,9 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
         page_count = max_pages or int(pagination.get("max_pages", 30))
         delay = float(source.get("delay_seconds", 3))
         for search_url in source.get("search_urls", []):
+            stats["searches_total"] += 1
             seen_in_search: set[str] = set()
+            search_complete = False
             for page in range(page_start, page_start + page_count):
                 page_url = client.with_page(search_url, pagination.get("page_parameter", "page"), page)
                 fetched = client.get(page_url, delay=delay)
@@ -83,7 +96,10 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
                 stats["pages_saved"] += 1
                 cards = parse_listing(fetched.html, page_url)
                 stats["cards_found"] += len(cards)
+                has_next = has_next_listing_page(fetched.html)
                 if not cards:
+                    if has_next is False:
+                        search_complete = True
                     break
                 page_ids: set[str] = set()
                 for card in cards:
@@ -99,12 +115,20 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
                         item["search_formats"].append(source["work_format"])
                     if page_url not in item["search_urls"]:
                         item["search_urls"].append(page_url)
-                # Do not infer the final page from card count: HH can return
-                # fewer than 100 cards per page. Stop only on an empty page,
-                # a page without vacancy IDs, or a repeated page with no new IDs.
+                # HH's pager is authoritative: a visible pager without a
+                # next-page link means this is the last available page.
+                # Do not request page N+1 and misclassify its expected 404.
+                if has_next is False:
+                    search_complete = True
+                    break
+                # If pagination markup is absent, avoid guessing from card count.
                 if not page_ids or page_ids.issubset(seen_in_search):
                     break
                 seen_in_search.update(page_ids)
+            if search_complete:
+                stats["searches_completed"] += 1
+            else:
+                stats["searches_unverified"] += 1
 
     stats["unique_ids_in_scan"] = len(scan)
     new_items: list[dict[str, Any]] = []
@@ -164,8 +188,15 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
             entry["detail_fetched_at"] = stamp
             stats["details_fetched"] += 1
 
-    stats["coverage"] = "incomplete" if stats["listing_errors"] or not stats["pages_saved"] else "unverified"
-    stats["coverage_note"] = "All available pages requested up to configured limit; full coverage is unverified until HH pagination totals and selectors are validated."
+    if stats["listing_errors"] or not stats["pages_saved"]:
+        stats["coverage"] = "incomplete"
+        stats["coverage_note"] = "One or more HH listing requests failed; catalogue coverage is incomplete."
+    elif stats["searches_total"] and stats["searches_completed"] == stats["searches_total"]:
+        stats["coverage"] = "complete"
+        stats["coverage_note"] = "Every enabled HH search seed was collected through the last page indicated by the HH pagination controls."
+    else:
+        stats["coverage"] = "unverified"
+        stats["coverage_note"] = "HH pagination controls were unavailable for one or more search seeds; full coverage could not be verified."
     registry["updated_at"] = stamp
     registry["version"] = 1
     registry_path.parent.mkdir(parents=True, exist_ok=True)
