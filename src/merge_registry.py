@@ -48,6 +48,8 @@ def merge_registry_data(remote: dict[str, Any], generated: dict[str, Any]) -> di
             for key in ("title_checked_at", "title_match_reasons"):
                 if key in fresh:
                     item[key] = fresh[key]
+        if _timestamp(fresh.get("last_finalized_at")) > _timestamp(item.get("last_finalized_at")):
+            item["last_finalized_at"] = fresh["last_finalized_at"]
         if _timestamp(fresh.get("detail_fetched_at")) > _timestamp(item.get("detail_fetched_at")):
             for key in ("detail", "detail_fetched_at"):
                 if key in fresh:
