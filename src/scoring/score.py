@@ -52,7 +52,7 @@ _SPECIALIZED_GAPS: dict[str, tuple[str, ...]] = {
     "hr_analytics": ("hr analytics", "people analytics", "кадровая аналитика", "аналитика персонала", "workforce analytics"),
     "telecom_network": ("lte", "5g", "ran", "radio access network", "телеком", "сотовой связи", "радиодоступ"),
     "marketplace_ops": ("маркетплейс", "marketplace", "wildberries", "ozon", "seller account", "категорийный менеджмент", "управление ассортиментом"),
-    "sales_management": ("управление продажами", "sales management", "sales team", "план продаж", "отдел продаж", "руководство продажами"),
+    "sales_management": ("управление продажами", "управления продажами", "управлен продаж", "sales management", "sales team", "план продаж", "отдел продаж", "руководство продажами"),
     "adtech": ("adtech", "performance marketing", "affiliate marketing", "influence marketing", "рекламная сеть"),
 }
 
