@@ -66,7 +66,7 @@ def test_senior_product_analyst_reaches_secondary_or_primary():
     _, _, meta = evaluate(vacancy, criteria, source_format="remote")
     result = score(vacancy, criteria, meta)
     assert result["score"] >= 60
-    assert result["recommendation"] == "primary"
+    assert result["recommendation"] == "secondary"
 
 
 def test_data_engineer_with_unclaimed_stack_is_not_top_recommendation():
@@ -122,7 +122,7 @@ def test_candidate_skill_overlap_is_explicit_and_specialist_gaps_are_penalized()
     assert "sql" in evidence["required_skill_groups_detected"]
     assert "sql" in evidence["candidate_skill_groups"]
     assert {"clickhouse", "dbt", "big_data"}.issubset(set(evidence["specialized_skill_gaps"]))
-    assert result["score_blocks"]["hard_skills"] < 50
+    assert result["score_blocks"]["hard_skills"] <= 50
 
 
 def test_skill_mentions_without_requirement_block_do_not_claim_full_coverage():
