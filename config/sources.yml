@@ -26,7 +26,8 @@ sources:
       page_parameter: page
       start_page: 0
       max_pages: 30
-    delay_seconds: 3.0
+    delay_seconds: 10.0
+    detail_delay_seconds: 8.0
   - name: hirehi_html
     platform: hirehi
     enabled: false
