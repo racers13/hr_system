@@ -65,10 +65,10 @@ jobs:
         id: input_file
         shell: bash
         run: |
-          if [ -f input/vacancies.json ]; then
-            echo "path=input/vacancies.json" >> "$GITHUB_OUTPUT"
+          if [ -f input/shortlist.json ]; then
+            echo "path=input/shortlist.json" >> "$GITHUB_OUTPUT"
           else
-            echo "path=input/vacancies.csv" >> "$GITHUB_OUTPUT"
+            echo "path=input/all_candidates.csv" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Generate documents and email Markdown attachments
