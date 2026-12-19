@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "src/scoring/**"
+      - "src/filters/**"
       - "src/finalize_catalog.py"
       - "config/criteria.yml"
       - "tests/test_finalization.py"
