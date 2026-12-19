@@ -1,0 +1,89 @@
+name: Prepare application documents
+
+on:
+  workflow_run:
+    workflows: ["*"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: application-documents-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download vacancy analysis artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: vacancy-report-1
+          path: input
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+        continue-on-error: true
+
+      - name: Check expected analysis artifact
+        id: input_check
+        shell: bash
+        run: |
+          if [ -f input/vacancies.json ] || [ -f input/vacancies.csv ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "No vacancy-report-1 artifact in upstream run; this run is not a scored vacancy-analysis run."
+          fi
+
+      - name: Checkout source
+        if: steps.input_check.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+
+      - name: Set up Python
+        if: steps.input_check.outputs.available == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.input_check.outputs.available == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Select input file
+        if: steps.input_check.outputs.available == 'true'
+        id: input_file
+        shell: bash
+        run: |
+          if [ -f input/vacancies.json ]; then
+            echo "path=input/vacancies.json" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=input/vacancies.csv" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Generate documents and email Markdown attachments
+        if: steps.input_check.outputs.available == 'true'
+        env:
+          RESUME_PROFILE_MD: ${{ secrets.RESUME_PROFILE_MD }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python -m src.document_pack --input "${{ steps.input_file.outputs.path }}" --output-dir application-documents
+
+      - name: Upload generated documents and manifest
+        if: always() && steps.input_check.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-documents-${{ github.event.workflow_run.id }}
+          path: application-documents/
+          if-no-files-found: warn
+          retention-days: 30
