@@ -31,8 +31,8 @@ jobs:
         with:
           name: hh-baseline-backfill
           run-id: 50252545740
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           path: /tmp/backfill-old
 
       - name: Download 19 December backfill
@@ -40,8 +40,8 @@ jobs:
         with:
           name: hh-baseline-backfill
           run-id: 50422872955
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
           path: /tmp/backfill-new
 
       - name: Merge cached descriptions into latest registry
