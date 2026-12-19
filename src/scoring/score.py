@@ -286,11 +286,37 @@ def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: d
         hard_points = min(hard_points, 50.0)
         role_points = min(role_points, 35.0)
 
+    ai_leadership_role = _has(title, (
+        "head of ai", "head of ml", "руководитель направления ии",
+        "руководитель направления искусственного интеллекта", "руководитель ai",
+        "директор по искусственному интеллекту",
+    ))
+    requires_large_ai_team = bool(re.search(
+        r"(?:команд\w* от 8|команд\w* 8[-–]10|8[-–]10 человек|team of 8)",
+        text,
+    ))
+    requires_production_ml = _has(text, (
+        "mlops", "kubeflow", "feature store", "production machine learning",
+        "промышленную эксплуатацию", "ml в продакшн", "ml в production",
+    ))
+    requires_extended_ml_experience = bool(re.search(
+        r"(?:5\\+ лет в ml|5\\+ лет в ии|5 лет в ml|5 лет в ии)",
+        text,
+    ))
+    if ai_leadership_role and (requires_large_ai_team or requires_production_ml or requires_extended_ml_experience):
+        # Candidate has AI-agent/automation project exposure, not 5+ years of
+        # production ML/MLOps or direct leadership of 8-10 ML specialists.
+        hard_points = min(hard_points, 30.0)
+        role_points = min(role_points, 35.0)
+        blocks_management_cap = 35.0
+    else:
+        blocks_management_cap = 100.0
+
     blocks = {
         "hard_skills": hard_points,
         "domain": _domain_score(domain_context),
         "role_level": role_points,
-        "management": _management_score(title, text),
+        "management": min(_management_score(title, text), blocks_management_cap),
         "salary": salary_points,
         "format_conditions": 100.0 if eligibility_meta.get("work_format") in ("remote", "hybrid") else 0.0,
     }
