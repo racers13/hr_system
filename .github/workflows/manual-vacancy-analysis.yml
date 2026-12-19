@@ -6,7 +6,7 @@ on:
       delay:
         description: "Delay between HH requests (seconds)"
         required: false
-        default: "3"
+        default: "0.5"
   push:
     paths:
       - "src/manual_analysis.py"
@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: manual-vacancy-analysis
+  group: manual-vacancy-analysis-fast
   cancel-in-progress: false
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Run manual URL analysis (no filtering)
-        run: python -m src.manual_analysis --input data/manual_urls.txt --delay "${{ inputs.delay || '3' }}"
+        run: python -m src.manual_analysis --input data/manual_urls.txt --delay "${{ inputs.delay || '0.5' }}"
       - name: Upload full report
         if: always()
         uses: actions/upload-artifact@v4
