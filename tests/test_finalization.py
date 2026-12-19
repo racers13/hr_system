@@ -139,3 +139,22 @@ def test_skill_mentions_without_requirement_block_do_not_claim_full_coverage():
 def test_domain_score_is_capped():
     from src.scoring.score import _domain_score
     assert _domain_score("data analytics pricing horeca crm finance ai product") <= 100
+
+
+def test_non_rub_salary_is_not_treated_as_unspecified():
+    criteria = _criteria()
+    for salary in (
+        {"currency": "EUR", "value": {"minValue": 1800, "maxValue": 2300}},
+        {"currency": "KZT", "value": {"minValue": 1100000, "maxValue": 1700000}},
+        "от 1 800 до 2 300 EUR",
+    ):
+        vacancy = {
+            "salary_raw": salary,
+            "active_status": "active",
+            "description": "Удаленная работа",
+            "title": "Business Analyst",
+        }
+        ok, reasons, meta = evaluate(vacancy, criteria, source_format="remote")
+        assert not ok
+        assert "salary_currency_not_rub" in reasons
+        assert meta["salary_min_rub"] is None and meta["salary_max_rub"] is None
