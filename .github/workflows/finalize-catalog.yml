@@ -10,6 +10,10 @@ on:
       - "config/criteria.yml"
       - "tests/test_finalization.py"
       - ".github/workflows/finalize-catalog.yml"
+  workflow_run:
+    workflows:
+      - Daily HH catalogue and title-first discovery
+    types: [completed]
 permissions:
   contents: write
 concurrency:
@@ -17,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   finalize:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
