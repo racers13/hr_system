@@ -94,6 +94,11 @@ executive_context:
   - "project"
   - "проект"
 exclude_any:
+  # Exclude sales and generic business-development roles at title-discovery stage.
+  - "менеджер по продажам"
+  - "руководитель отдела продаж"
+  - "региональный менеджер по продажам"
+  - "менеджер по развитию бизнеса"
   - "аналитик-стажер"
   - "intern analyst"
   - "junior"
@@ -102,3 +107,20 @@ exclude_any:
   - "стажер"
   - "стажёр"
   - "проектировщик"
+exclude_unless_context:
+  "коммерческий директор":
+    - "аналит"
+    - "pricing"
+    - "ценообраз"
+    - "ai"
+    - "ии"
+  "менеджер по работе с клиентами":
+    - "аналит"
+    - "analytics"
+    - "data"
+    - "pricing"
+    - "ценообраз"
+    - "ai"
+    - "ии"
+    - "автоматизац"
+    - "crm automation"
