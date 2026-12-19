@@ -35,9 +35,13 @@ _SPECIALIZED_GAPS: dict[str, tuple[str, ...]] = {
     "clickhouse": ("clickhouse",),
     "dbt": ("dbt",),
     "airflow": ("airflow", "dagster"),
-    "big_data": ("spark", "hadoop"),
-    "production_ml": ("mlops", "kubeflow", "feature store", "production machine learning"),
+    "big_data": ("spark", "hadoop", "greenplum"),
+    "production_ml": ("mlops", "kubeflow", "feature store", "production machine learning", "mlflow", "clearml", "triton"),
     "backend_development": ("fastapi", "django", "flask", "backend developer"),
+    "uml": ("uml",),
+    "deep_1c": ("1с:erp", "1c:erp", "1с:зуп", "1c:зуп", "1с:ух", "1c:ух"),
+    "performance_marketing": ("appsflyer", "appmetrica", "яндекс.директ", "cpa-сет", "cpa traffic"),
+    "infrastructure": ("kubernetes", "kafka", "ci/cd", "devops"),
 }
 
 _ANALYST = ("аналитик", "analyst", "аналитика", "analytics", "бизнес-аналит", "business analyst", "product analyst", "продуктов аналит", "bi analyst", "data analyst", "pricing analyst", "маркетингов аналит")
@@ -48,21 +52,58 @@ _ENGINEERING = ("data engineer", "data scientist", "ml engineer", "ml-разра
 
 
 def _role_score(title: str, text: str) -> float:
-    title_context = _has(title, _ROLE_CONTEXT)
-    if _has(title, _ENGINEERING) and not (_has(title, _LEAD) and title_context):
+    # First reject job families that are outside the candidate's target roles.
+    if _has(title, ("soc analyst", "аналитик soc", "qa engineer", "qa lead", "quality assurance",
+                    "developer", "разработчик", "инженер", "devops", "system administrator",
+                    "системный администратор", "tech lead", "технический директор разработки")):
         return 15.0
-    if _has(title, _ANALYST):
-        return 95.0 if _has(title, ("senior", "ведущ", "главн", "lead", "старш")) else 90.0
-    if _has(title, _PROJECT) and title_context:
-        return 88.0
-    if _has(title, _LEAD) and title_context:
-        return 88.0
-    if _has(title, ("product manager", "продуктов менеджер")) and title_context:
-        return 78.0
-    if _has(title, _LEAD):
+    if _has(title, ("маркетолог", "marketing manager", "head of marketing", "seo", "smm",
+                    "traffic manager", "head of traffic", "контент-продюсер", "бренд-директор",
+                    "affiliate manager", "media buyer", "performance marketer")) and not _has(
+            title, ("marketing analyst", "маркетинговый аналитик", "аналитик маркетинга")):
+        return 20.0
+    if _has(title, ("коммерческий директор", "commercial director", "директор по продажам")):
         return 35.0
-    if _has(text[:2500], _ROLE_CONTEXT):
-        return 50.0
+
+    if _has(title, ("аналитик 1с", "аналитик-консультант 1с", "ведущий аналитик 1с")):
+        return 55.0
+    if _has(title, ("системный аналитик", "system analyst")):
+        return 68.0
+    if _has(title, ("аналитик", "analyst", "analytics", "аналитика", "data analyst",
+                    "business analyst", "bi analyst", "product analyst", "pricing analyst")):
+        if _has(title, ("младший", "junior", "ученик", "стажер", "стажёр")):
+            return 45.0
+        if _has(title, ("senior", "ведущий", "главный", "lead", "старший")):
+            return 90.0
+        return 84.0
+
+    project_role = _has(title, ("project manager", "project lead", "руководитель проектов",
+                                "руководитель проект", "менеджер проектов", "it project manager",
+                                "программный менеджер"))
+    project_context = _has(text[:5000], ("ai/ml", "ai project", "ai-продукт", "llm", "rag",
+                                         "ocr", "автоматизац", "аналитик данных", "data analytics",
+                                         "цифровая трансформац", "crm analytics", "pricing",
+                                         "bi-аналит", "аналитическ платформ"))
+    if project_role:
+        return 86.0 if project_context else 62.0
+
+    product_role = _has(title, ("product manager", "менеджер продукта", "product owner",
+                                "владелец продукта", "руководитель продукта"))
+    product_context = _has(text[:5000], ("product analytics", "продуктовая аналитика",
+                                         "метрики продукта", "a/b-тест", "юнит-эконом",
+                                         "ценообраз", "pricing", "ai-продукт", "llm",
+                                         "автоматизац", "data product"))
+    if product_role:
+        return 86.0 if product_context else 62.0
+
+    if _has(title, ("head of ai", "руководитель ai", "дирекция по искусственному интеллекту",
+                    "head of data", "head of analytics", "руководитель аналитики",
+                    "bi lead", "руководитель bi", "руководитель автоматизации",
+                    "digital transformation", "цифровая трансформация")):
+        return 88.0
+
+    if _has(title, ("руководитель", "директор", "head of", "lead", "chief", "vp", "менеджер")):
+        return 35.0
     return 20.0
 
 
