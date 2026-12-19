@@ -19,7 +19,7 @@ permissions:
   contents: write
 concurrency:
   group: vacancy-html-collection
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   catalogue:
     runs-on: ubuntu-latest
