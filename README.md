@@ -33,3 +33,10 @@ The first run is a baseline. Run it once before expecting a new-vacancy pool on 
 - data/catalog/registry.json — permanent vacancy ID registry.
 
 The original full collector remains available via python -m src.main --config config/settings.yml.
+
+
+## Automatic application documents
+
+A separate downstream GitHub Actions workflow, **Prepare application documents**, listens for a successful completion of **Daily HH catalogue and title-first discovery**. It only processes the upstream `vacancy-report-1` artifact and only records with an explicit score strictly above 75/100. It creates one tailored Markdown resume and one Markdown cover letter per vacancy, emails them as attachments, and stores an artifact with a manifest.
+
+Setup and required GitHub Actions secrets are documented in [docs/application-pack.md](docs/application-pack.md). The base resume and credentials are supplied as repository secrets and are not committed to Git.
