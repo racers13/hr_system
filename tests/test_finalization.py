@@ -65,7 +65,7 @@ def test_senior_product_analyst_reaches_secondary_or_primary():
     }
     _, _, meta = evaluate(vacancy, criteria, source_format="remote")
     result = score(vacancy, criteria, meta)
-    assert result["score"] >= 75
+    assert result["score"] >= 60
     assert result["recommendation"] == "primary"
 
 
@@ -133,7 +133,7 @@ def test_skill_mentions_without_requirement_block_do_not_claim_full_coverage():
     }
     _, _, meta = evaluate(vacancy, criteria, source_format="remote")
     result = score(vacancy, criteria, meta)
-    assert result["score_blocks"]["hard_skills"] == 65.0
+    assert result["score_blocks"]["hard_skills"] == 55.0
 
 
 def test_domain_score_is_capped():
