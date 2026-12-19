@@ -52,6 +52,8 @@ _ENGINEERING = ("data engineer", "data scientist", "ml engineer", "ml-разра
 
 
 def _role_score(title: str, text: str) -> float:
+    title = _norm(title)
+    text = _norm(text)
     # First reject job families that are outside the candidate's target roles.
     if _has(title, ("soc analyst", "аналитик soc", "qa engineer", "qa lead", "quality assurance",
                     "developer", "разработчик", "инженер", "devops", "system administrator",
