@@ -1,0 +1,26 @@
+# Каждая строка — отдельный входной URL. Повторяющиеся ID сохраняются отдельными строками в отчёте.
+Бизнес-архитектор по ИИ | https://vladivostok.hh.ru/vacancy/140712014?hhtmFrom=favorites
+AI Product / Руководитель ИИ-трансформации | https://vladivostok.hh.ru/vacancy/140711987?hhtmFrom=favorites
+Специалист по внедрению искусственного интеллекта (ИИ) | https://vladivostok.hh.ru/vacancy/140613235?hhtmFrom=favorites
+Специалист по AI и автоматизации бизнес-процессов | https://vladivostok.hh.ru/vacancy/140706468?hhtmFrom=favorites
+AI Product Manager — AI-агенты для HR | https://vladivostok.hh.ru/vacancy/140321781?hhtmFrom=favorites
+AI Product Manager / AI Product Builder | https://vladivostok.hh.ru/vacancy/140690712?hhtmFrom=favorites
+AI-интегратор / Специалист по автоматизации бизнес-процессов | https://vladivostok.hh.ru/vacancy/140693734?hhtmFrom=favorites
+Аналитик логистических процессов | https://vladivostok.hh.ru/vacancy/140612845?hhtmFrom=favorites
+Lead AI Analytics | https://vladivostok.hh.ru/vacancy/140276319?hhtmFrom=favorites
+Менеджер по продвижению AI/ML- решений | https://vladivostok.hh.ru/vacancy/128760928?hhtmFrom=favorites
+Аналитик по информационным системам | https://vladivostok.hh.ru/vacancy/140487820?hhtmFrom=favorites
+Data&AI Governance Эксперт (команда Data&AI Strategy) | https://vladivostok.hh.ru/vacancy/140480567?hhtmFrom=favorites
+Консультант по выбору IT-курсов | https://vladivostok.hh.ru/vacancy/136203366?hhtmFrom=favorites
+Senior ML engineer / Data Scientist | https://vladivostok.hh.ru/vacancy/140508449?hhtmFrom=favorites
+Руководитель проектов | https://vladivostok.hh.ru/vacancy/140633171?hhtmFrom=favorites
+Продакт-менеджер (AI агенты) | https://vladivostok.hh.ru/vacancy/140618024?hhtmFrom=favorites
+Head of AI/ML (LLM, AI Agents, RecSys) | https://vladivostok.hh.ru/vacancy/140626571?hhtmFrom=favorites
+Ведущий аналитик AI/ML-проектов | https://vladivostok.hh.ru/vacancy/140628005?hhtmFrom=favorites
+Руководитель проекта внедрения Искусственного интеллекта AI | https://vladivostok.hh.ru/vacancy/140621066?hhtmFrom=favorites
+Аналитик данных | https://vladivostok.hh.ru/vacancy/140214746?hhtmFrom=favorites
+Аналитик данных | https://vladivostok.hh.ru/vacancy/140214746?hhtmFrom=favorites
+Руководитель группы GR в Учи.ру | https://vladivostok.hh.ru/vacancy/140477561?hhtmFrom=favorites
+Владелец продукта | https://vladivostok.hh.ru/vacancy/140349006?hhtmFrom=favorites
+Старший менеджер продукта в Дзен | https://vladivostok.hh.ru/vacancy/140314933?hhtmFrom=favorites
+Заместитель начальника аналитического отдела | https://vladivostok.hh.ru/vacancy/139990883?hhtmFrom=favorites
