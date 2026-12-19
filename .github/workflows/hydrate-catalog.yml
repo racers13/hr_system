@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: hh-daily-catalog
+  group: catalog-hydrate
   cancel-in-progress: false
 
 jobs:
