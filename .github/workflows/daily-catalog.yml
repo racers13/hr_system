@@ -2,6 +2,14 @@ name: Daily HH catalogue and title-first discovery
 on:
   schedule:
     - cron: "0 3 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "src/catalog_pipeline.py"
+      - "src/title_filter.py"
+      - "config/sources.yml"
+      - "config/title_filters.yml"
+      - ".github/workflows/daily-catalog.yml"
   workflow_dispatch:
     inputs:
       max_pages:
@@ -12,12 +20,12 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hh-daily-catalog
+  group: vacancy-html-collection
   cancel-in-progress: false
 jobs:
   catalogue:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,6 +44,7 @@ jobs:
             git add -f data/catalog/registry.json
             if ! git diff --cached --quiet; then
               git commit -m "Update permanent vacancy ID catalogue [skip ci]"
+              git pull --rebase origin main
               git push
             fi
           fi
