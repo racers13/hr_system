@@ -2,9 +2,9 @@ sources_file: config/sources.yml
 criteria_file: config/criteria.yml
 search_queries_file: config/search_queries.yml
 output_dir: data/runs
-user_agent: "HRSystemVacancyCollector/0.1 (contact: repository owner)"
-timeout_seconds: 25
-max_retries: 2
+user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+timeout_seconds: 20
+max_retries: 1
 history_file: data/history.json
 history_retention_days: 45
 catalog_registry_file: data/catalog/registry.json
