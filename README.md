@@ -18,7 +18,15 @@ Title groups include Russian and English analytics, data, pricing, project, prod
 
 The scan is capped at 30 pages per search link (up to 3,000 cards per link at 100 cards per page). It stops earlier when a page is empty or has fewer than 100 parsed cards. Coverage remains unverified until real HH pagination totals are validated.
 
-The first run is a baseline. Run it once before expecting a new-vacancy pool on the next day. Scheduled time is 06:00 Moscow (GitHub may delay scheduled workflows).
+The daily catalogue is scheduled for **00:30 Moscow (UTC+3)**. GitHub may delay scheduled workflows. The finalize-and-score workflow runs after successful catalogue completion and publishes the `hh-finalized-vacancies` artifact.
+
+## Resume tailoring and email
+
+Resume tailoring is handled separately by the scheduled ChatGPT task **Адаптация резюме hh.ru**, targeted for 01:30 Moscow. It reads the latest successful finalized GitHub artifact (Gmail is a fallback), selects only vacancies with a confirmed score strictly above 75%, creates tailored Markdown resumes and cover letters, and sends them to the configured recipient through the connected Gmail account.
+
+No OpenAI API key, Gmail App Password, SMTP configuration, or related GitHub Actions secrets are required for this ChatGPT-based process.
+
+The legacy GitHub application-documents workflow is manual-only and is not triggered by vacancy workflows. Its previous SMTP/API-based generator is not part of the active daily process. See [docs/application-pack.md](docs/application-pack.md).
 
 ## Run locally
 
@@ -33,10 +41,3 @@ The first run is a baseline. Run it once before expecting a new-vacancy pool on 
 - data/catalog/registry.json — permanent vacancy ID registry.
 
 The original full collector remains available via python -m src.main --config config/settings.yml.
-
-
-## Automatic application documents
-
-A separate downstream GitHub Actions workflow, **Prepare application documents**, listens for a successful completion of **Daily HH catalogue and title-first discovery**. It only processes the upstream `hh-finalized-vacancies` artifact and only records with an explicit score strictly above 75/100. It creates one tailored Markdown resume and one Markdown cover letter per vacancy, emails them as attachments, and stores an artifact with a manifest.
-
-Setup and required GitHub Actions secrets are documented in [docs/application-pack.md](docs/application-pack.md). The base resume and credentials are supplied as repository secrets and are not committed to Git.
