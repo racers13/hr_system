@@ -62,6 +62,7 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
 
 # Rate-limit-aware incremental HTML collection; pacing is configured per source.
 # Registry writes are serialized with finalization by the shared Actions concurrency group.
+# The workflow persists via merge_registry so stale checkouts cannot overwrite newer finalized records.
     client = HtmlClient(settings["user_agent"], settings.get("timeout_seconds", 25), settings.get("max_retries", 2))
     stats: dict[str, Any] = {
         "started_at": stamp, "mode": "baseline" if is_baseline else "incremental",
