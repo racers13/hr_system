@@ -73,3 +73,17 @@ def test_unknown_active_status_is_rejected():
     rules["candidate"]["require_confirmed_active"] = True
     ok, reasons, _ = evaluate({"title": "Data Lead", "description": "Удалённая работа", "salary_raw": None, "active_status": "unknown"}, rules)
     assert not ok and "vacancy_status_unconfirmed" in reasons
+
+
+def test_junior_and_training_roles_are_rejected():
+    ok, reasons, _ = evaluate(
+        {
+            "active_status": "active",
+            "title": "Системный аналитик (ученик)",
+            "description": "Удалённая работа. Опыт не требуется.",
+            "salary_raw": None,
+        },
+        criteria(),
+    )
+    assert not ok
+    assert "junior_or_training_role" in reasons
