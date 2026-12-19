@@ -57,12 +57,25 @@ def _csv_value(value: Any) -> Any:
 
 
 
-def _cached_detail(entry: dict[str, Any]) -> dict[str, Any] | None:
+def _cached_detail(entry: dict[str, Any], max_age_hours: int | None = None) -> dict[str, Any] | None:
     detail = entry.get("detail")
     if not isinstance(detail, dict):
         return None
     if not (detail.get("title") or detail.get("description")):
         return None
+    if max_age_hours is not None:
+        fetched_at = entry.get("detail_fetched_at")
+        if not fetched_at:
+            return None
+        try:
+            fetched_dt = datetime.fromisoformat(str(fetched_at).replace("Z", "+00:00"))
+            if fetched_dt.tzinfo is None:
+                fetched_dt = fetched_dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+        age_seconds = (datetime.now(timezone.utc) - fetched_dt).total_seconds()
+        if age_seconds > max_age_hours * 3600:
+            return None
     return dict(detail)
 
 
@@ -81,7 +94,7 @@ def run(config_path: str = "config/settings.yml") -> Path:
     stamp = datetime.now(timezone.utc)
     run_dir = Path("data/catalog/runs") / (stamp.strftime("%Y%m%dT%H%M%SZ") + "_finalized")
     run_dir.mkdir(parents=True, exist_ok=True)
-    client = HtmlClient(settings["user_agent"], settings.get("timeout_seconds", 25), settings.get("max_retries", 2))
+    client = HtmlClient(settings["user_agent"], min(int(settings.get("timeout_seconds", 25)), 12), 0)
 
     all_rows: list[dict[str, Any]] = []
     stats: dict[str, Any] = {
@@ -103,20 +116,26 @@ def run(config_path: str = "config/settings.yml") -> Path:
 
     for vid, entry in candidates:
         url = entry.get("url") or f"https://hh.ru/vacancy/{vid}"
-        fetched = client.get(url, delay=3.0)
-        if fetched.error or fetched.blocked or fetched.status_code is None:
-            stats["detail_errors"].append({"vacancy_id": vid, "url": url, "error": fetched.error or "blocked"})
-            vacancy = _cached_detail(entry)
-            if vacancy is None:
-                entry["status"] = "detail_pending"
-                continue
+        vacancy = _cached_detail(entry, max_age_hours=24)
+        if vacancy is not None:
             vacancy["detail_source"] = "cached"
             stats["details_cached"] += 1
         else:
-            vacancy = parse_detail(fetched.html, url)
-            vacancy["detail_source"] = "live"
-            entry["detail"] = vacancy
-            stats["details_refetched"] += 1
+            fetched = client.get(url, delay=3.0)
+            if fetched.error or fetched.blocked or fetched.status_code is None:
+                stats["detail_errors"].append({"vacancy_id": vid, "url": url, "error": fetched.error or "blocked"})
+                vacancy = _cached_detail(entry)
+                if vacancy is None:
+                    entry["status"] = "detail_pending"
+                    continue
+                vacancy["detail_source"] = "cached_stale"
+                stats["details_cached"] += 1
+            else:
+                vacancy = parse_detail(fetched.html, url)
+                vacancy["detail_source"] = "live"
+                entry["detail"] = vacancy
+                entry["detail_fetched_at"] = datetime.now(timezone.utc).isoformat()
+                stats["details_refetched"] += 1
         vacancy["vacancy_id"] = vid
         vacancy["search_formats"] = entry.get("search_formats", [])
         vacancy["title_match_reasons"] = entry.get("title_match_reasons", [])
