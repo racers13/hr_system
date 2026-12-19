@@ -73,7 +73,7 @@ def _role_score(title: str, text: str) -> float:
                     "business analyst", "bi analyst", "product analyst", "pricing analyst")):
         if _has(title, ("младший", "junior", "ученик", "стажер", "стажёр")):
             return 45.0
-        if _has(title, ("senior", "ведущий", "главный", "lead", "старший")):
+        if _has(title, ("senior", "ведущий", "главный", "lead", "лид", "старший")):
             return 90.0
         return 84.0
 
