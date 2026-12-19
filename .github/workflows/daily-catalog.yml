@@ -7,9 +7,7 @@ on:
     paths:
       - "src/catalog_pipeline.py"
       - "src/title_filter.py"
-      - "config/sources.yml"
       - "config/title_filters.yml"
-      - ".github/workflows/daily-catalog.yml"
   workflow_dispatch:
     inputs:
       max_pages:
@@ -20,7 +18,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hh-daily-catalog
+  group: vacancy-html-collection
   cancel-in-progress: false
 jobs:
   catalogue:
