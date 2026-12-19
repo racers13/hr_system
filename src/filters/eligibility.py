@@ -52,7 +52,7 @@ def _has_non_rub_salary_currency(value: Any) -> bool:
         currency = str(value.get("currency") or value.get("currencyCode") or "").upper()
         return bool(currency and currency not in {"RUR", "RUB"})
     text = _plain(value).lower().replace(chr(160), " ")
-    return bool(re.search(r"\\b(?:usd|eur|gbp|kzt|byn|gel|pln|aed|cny|try)\\b|[€$₸]", text))
+    return bool(re.search(r"\b(?:usd|eur|gbp|kzt|byn|gel|pln|aed|cny|try)\b|[€$₸]", text))
 
 
 def classify_format(text: str) -> str | None:
