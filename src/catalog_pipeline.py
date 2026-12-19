@@ -145,7 +145,8 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
                 stats["title_rejected"] += 1
                 continue
             stats["title_matches"] += 1
-            detail = client.get(item["url"], delay=3.0)
+            detail_delay = float(source.get("detail_delay_seconds", delay))
+            detail = client.get(item["url"], delay=detail_delay)
             if detail.error or detail.blocked or detail.status_code is None:
                 entry["status"] = "detail_pending"
                 stats["detail_errors"].append({"vacancy_id": vid, "url": item["url"], "error": detail.error or "blocked"})
