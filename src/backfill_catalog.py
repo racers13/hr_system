@@ -75,6 +75,7 @@ def run(config_path: str = "config/settings.yml") -> Path:
             "first_seen_at": entry.get("first_seen_at"),
         })
         details.append(parsed)
+        entry["detail"] = parsed
         entry["status"] = "detail_fetched"
         entry["detail_fetched_at"] = stamp
         stats["details_fetched"] += 1
