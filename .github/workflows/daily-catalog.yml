@@ -1,7 +1,8 @@
 name: Daily HH catalogue and title-first discovery
 on:
   schedule:
-    - cron: "0 7,19 * * *"
+    # 00:30 Moscow (UTC+3) = 21:30 UTC on the previous day.
+    - cron: "30 21 * * *"
   push:
     branches: [main]
     paths:
