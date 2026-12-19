@@ -50,3 +50,28 @@ def test_sales_management_is_not_mistaken_for_candidate_skill():
 
 def test_missing_requirements_section_uses_neutral_baseline():
     assert _hard_skills_score("Описание компании и задач без требований")[0] == 55.0
+
+
+def test_head_of_ai_requires_production_ml_and_large_team_not_overrated():
+    from src.scoring.score import score
+    import yaml
+
+    criteria = yaml.safe_load(open("config/criteria.yml", encoding="utf-8"))
+    vacancy = {
+        "title": "Руководитель направления ИИ (Head of AI)",
+        "company": "Retail company",
+        "description": (
+            "Формирование ИИ-стратегии. Требования: 5+ лет в ML/ИИ; "
+            "3+ года руководства командами от 8–10 человек; "
+            "MLOps/LLMOps и два решения в промышленной эксплуатации."
+        ),
+    }
+    result = score(
+        vacancy,
+        criteria,
+        {"salary_min_rub": None, "salary_max_rub": None, "work_format": "hybrid"},
+    )
+    assert result["score_blocks"]["hard_skills"] <= 30
+    assert result["score_blocks"]["role_level"] <= 35
+    assert result["score_blocks"]["management"] <= 35
+    assert result["score"] < 60
