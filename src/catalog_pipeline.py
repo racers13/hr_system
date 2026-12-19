@@ -157,6 +157,7 @@ def run(config_path: str = "config/settings.yml", max_pages: int | None = None) 
             })
             details.append(parsed)
             entry["detail"] = parsed
+            entry["detail_fetched_at"] = stamp
             entry["status"] = "detail_fetched"
             entry["detail_fetched_at"] = stamp
             stats["details_fetched"] += 1
