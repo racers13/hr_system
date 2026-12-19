@@ -125,7 +125,9 @@ def _extract_requirements_section(description: str) -> str:
     source = _norm(description)
     starts = (
         "требования", "требования к кандидату", "ожидаем от кандидата",
-        "что мы ожидаем", "что важно", "requirements", "what you bring",
+        "что мы ожидаем", "что важно", "обязательное знание", "обязателен опыт",
+        "требуется опыт", "требуется знание", "опыт работы с", "знание",
+        "requirements", "required skills", "experience with", "what you bring",
         "what we're looking for", "must have", "your experience",
     )
     ends = (
