@@ -26,6 +26,11 @@ def match_vacancy_title(title: str, config: dict[str, Any]) -> tuple[bool, list[
     excluded = [_norm(x) for x in config.get("exclude_any", [])]
     if any(term and _contains(value, term) for term in excluded):
         return False, []
+    # Broad commercial / client-service titles are excluded unless the title
+    # itself identifies an analytical, pricing, AI, or automation function.
+    for excluded_title, allowed_context in config.get("exclude_unless_context", {}).items():
+        if _contains(value, excluded_title) and not any(_contains(value, term) for term in allowed_context):
+            return False, []
     matches = [_norm(term) for term in config.get("include_any", []) if _contains(value, term)]
     if matches:
         return True, matches
