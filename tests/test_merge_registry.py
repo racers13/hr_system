@@ -52,3 +52,18 @@ def test_merge_uses_newer_detail_and_preserves_remote_registry_metadata():
     assert result["vacancies"]["3"]["status"] == "detail_fetched"
     assert result["vacancies"]["3"]["detail"]["title"] == "Fresh"
     assert result["version"] == 2
+
+
+def test_merge_preserves_latest_finalization_timestamp():
+    remote = {
+        "vacancies": {
+            "9": {"status": "detail_fetched", "last_finalized_at": "2026-12-19T04:20:00+00:00"}
+        }
+    }
+    generated = {
+        "vacancies": {
+            "9": {"status": "detail_fetched", "last_finalized_at": "2026-12-19T04:50:00+00:00"}
+        }
+    }
+    result = merge_registry_data(remote, generated)
+    assert result["vacancies"]["9"]["last_finalized_at"] == "2026-12-19T04:50:00+00:00"
