@@ -43,10 +43,17 @@ def extract_salary(text: str) -> str | None:
         r"от\s*\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)?(?:\s*(?:на руки|до вычета налогов))?",
         r"до\s*\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)?(?:\s*(?:на руки|до вычета налогов))?",
     )
+    salary_label_at_end = re.compile(
+        r"(?:зарплат\w*|уровень доход\w*|оклад\w*|вознагражден\w*|salary|income)\s*[:—-]?\s*$",
+        re.I,
+    )
+    currency_marker = re.compile(r"(?:₽|руб\.?|рублей|usd|eur|gbp|kzt|byn|\$|€|₸)", re.I)
     for pattern in patterns:
-        match = re.search(pattern, normalized, re.I)
-        if match:
-            return match.group(0)
+        for match in re.finditer(pattern, normalized, re.I):
+            prefix = normalized[max(0, match.start() - 60):match.start()]
+            suffix = normalized[match.end():match.end() + 12]
+            if salary_label_at_end.search(prefix) or currency_marker.search(match.group(0) + suffix):
+                return match.group(0).strip()
     return None
 
 
