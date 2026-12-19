@@ -110,6 +110,7 @@ def _cached_detail(entry: dict[str, Any], max_age_hours: int | None = None) -> d
 
 
 
+# Full-catalog finalization and scoring; registry writes use merge_registry.py.
 def run(config_path: str = "config/settings.yml") -> Path:
     settings = read_yaml(config_path)
     criteria = read_yaml(settings["criteria_file"])
