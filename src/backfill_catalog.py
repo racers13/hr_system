@@ -43,7 +43,9 @@ def run(config_path: str = "config/settings.yml") -> Path:
     details: list[dict[str, Any]] = []
 
     for vid, entry in entries.items():
-        if entry.get("status") not in {"baseline_existing", "detail_pending"}:
+        if entry.get("status") not in {"baseline_existing", "detail_pending", "detail_fetched"}:
+            continue
+        if entry.get("status") == "detail_fetched" and entry.get("detail"):
             continue
         stats["candidates"] += 1
         title = entry.get("title") or entry.get("last_title") or ""
