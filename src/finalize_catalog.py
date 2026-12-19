@@ -49,7 +49,7 @@ def extract_salary(text: str) -> str | None:
         r"(?:зарплат\w*|уровень доход\w*|оклад\w*|вознагражден\w*|salary|income)\s*[:—-]?\s*$",
         re.I,
     )
-    currency_marker = re.compile(r"(?:₽|руб\.?|рублей|usd|eur|gbp|kzt|byn|\$|€|₸)", re.I)
+    currency_marker = re.compile(r"(?:₽|руб\.?|рублей|rur|rub|usd|eur|gbp|kzt|byn|\$|€|₸)", re.I)
     for pattern in patterns:
         for match in re.finditer(pattern, normalized, re.I):
             prefix = normalized[max(0, match.start() - 60):match.start()]
@@ -69,7 +69,7 @@ def normalize_salary_raw(value: Any, text: str) -> Any:
     # dates, percentages or numeric identifiers as a salary.
     if re.search(r"(?:уровень дохода|зарплата|оклад)\s*(?:не указан|не указана|не указано)", text, re.I):
         return None
-    if re.search(r"(?:₽|руб\.?|рублей|usd|eur|gbp|kzt|byn|\$|€|₸)", value, re.I):
+    if re.search(r"(?:₽|руб\.?|рублей|rur|rub|usd|eur|gbp|kzt|byn|\$|€|₸)", value, re.I):
         return value
     # A bare number without nearby salary context is not reliable salary data.
     return None
