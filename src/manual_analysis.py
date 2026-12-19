@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
+import html as html_lib
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -11,7 +13,7 @@ import yaml
 
 from src.collectors.html import HtmlClient
 from src.parsers.html import parse_detail
-from src.filters.eligibility import classify_format, evaluate
+from src.filters.eligibility import evaluate
 from src.scoring.score import score
 
 
@@ -30,6 +32,58 @@ def load_inputs(path: Path) -> list[dict]:
             raise ValueError(f"Строка {line_no}: ожидалась абсолютная ссылка: {url}")
         rows.append({"input_index": len(rows) + 1, "source_line": line_no, "input_title": title, "url": url})
     return rows
+
+
+def _header_value(text: str, label: str, stop_labels: tuple[str, ...]) -> str | None:
+    start = re.search(label, text, flags=re.IGNORECASE)
+    if not start:
+        return None
+    tail = text[start.end():]
+    stops = [re.search(pattern, tail, flags=re.IGNORECASE) for pattern in stop_labels]
+    stops = [m.start() for m in stops if m]
+    value = tail[:min(stops)] if stops else tail[:180]
+    value = re.sub(r"\s+", " ", value).strip(" :|·")
+    return value or None
+
+
+def _extract_card_metadata(vacancy: dict) -> dict:
+    text = html_lib.unescape(str(vacancy.get("html_text") or ""))
+    header = text[:3500]
+    exp = _header_value(header, r"Опыт работы\s*:?", (
+        r"Тип занятости", r"График\s*:", r"Формат работы\s*:", r"Оформление\s*:",
+    ))
+    if exp and re.search(r"более\s+6", exp, flags=re.IGNORECASE):
+        exp = "от 7 лет"
+    salary = vacancy.get("salary_raw")
+    if salary is None:
+        salary_text = _header_value(header, r"Уровень дохода", (
+            r"Опыт работы", r"Тип занятости", r"Оформление", r"График\s*:", r"Формат работы",
+        ))
+        if salary_text and not re.search(r"не указан|не указана", salary_text, flags=re.IGNORECASE):
+            salary = salary_text
+    fmt_text = _header_value(header, r"Формат работы\s*:?", (
+        r"Сейчас эту вакансию смотрят", r"Откликнуться", r"Где предстоит работать",
+        r"Вакансия опубликована",
+    ))
+    return {
+        "experience_raw": exp or vacancy.get("experience_raw"),
+        "salary_raw": salary,
+        "work_format_raw": fmt_text,
+        "header_text": header,
+    }
+
+
+def _format_from_header(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    low = raw.lower().replace("ё", "е")
+    if "удален" in low or "дистанцион" in low or "remote" in low:
+        return "remote"
+    if "гибрид" in low or "hybrid" in low:
+        return "hybrid"
+    if "на месте работодателя" in low or "офис" in low or "office" in low:
+        return "office"
+    return None
 
 
 def main() -> None:
@@ -85,12 +139,12 @@ def main() -> None:
 
         vacancy = {**detail, "url": url}
         vacancy["title"] = vacancy.get("title") or item["input_title"] or f"Вакансия {vacancy_id}"
-        body = " ".join(str(vacancy.get(k) or "") for k in ("title", "description", "html_text", "location_raw", "work_format_raw"))
-        fmt = classify_format(body)
-        # Reuse existing salary/experience extraction; intentionally ignore eligibility outcomes.
+        vacancy.update(_extract_card_metadata(vacancy))
+        # Salary and experience are extracted from the card header when JSON-LD is incomplete.
         _, _, meta = evaluate(vacancy, criteria, check_format=False)
+        fmt = _format_from_header(vacancy.get("work_format_raw"))
         meta["work_format"] = fmt
-        meta["work_format_evidence"] = "vacancy_text" if fmt else "not_found_in_card"
+        meta["work_format_evidence"] = "card_header" if fmt else "not_found_in_card"
         scored = score(vacancy, criteria, meta)
         row.update(vacancy)
         row.update(meta)
@@ -105,7 +159,7 @@ def main() -> None:
     (out_dir / "vacancies.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     (out_dir / "run_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
     fields = ["input_index", "vacancy_id", "title", "company", "score", "recommendation", "salary_raw",
-              "experience_raw", "work_format", "location_raw", "matched_skill_groups",
+              "experience_raw", "experience_min_years", "work_format", "work_format_raw", "location_raw", "matched_skill_groups",
               "specialized_skill_gaps", "description", "url", "status", "error", "duplicate_of_input_index"]
     with (out_dir / "vacancies.csv").open("w", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
