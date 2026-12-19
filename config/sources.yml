@@ -7,7 +7,7 @@ sources:
     expand_directions: false
     enabled: true
     search_urls:
-      - "https://hh.ru/search/vacancy?accept_temporary=false&ored_clusters=true&salary=200000&search_field=name&search_field=company_name&search_period=1&work_format=REMOTE&items_on_page=100&search_session_id=ba824b23-ed61-4830-ac33-f2d7cc4190d2&hhtmFromLabel=search_order_button&hhtmFrom=vacancy_search_list"
+      - "https://hh.ru/search/vacancy?accept_temporary=false&ored_clusters=true&search_field=name&search_field=company_name&search_period=1&work_format=REMOTE&items_on_page=100&search_session_id=ba824b23-ed61-4830-ac33-f2d7cc4190d2&hhtmFromLabel=search_order_button&hhtmFrom=vacancy_search_list"
     pagination:
       page_parameter: page
       start_page: 0
@@ -20,7 +20,7 @@ sources:
     expand_directions: false
     enabled: true
     search_urls:
-      - "https://hh.ru/search/vacancy?ored_clusters=true&search_field=name&search_field=company_name&search_period=1&work_format=HYBRID&items_on_page=100&hhtmFromLabel=chip_filter&hhtmFrom=vacancy_search_list&accept_temporary=false&salary=200000&enable_snippets=false&hhtmSource=vacancy_search_list&hhtmSourceLabel=vacancy_search_list"
+      - "https://hh.ru/search/vacancy?ored_clusters=true&search_field=name&search_field=company_name&search_period=1&work_format=HYBRID&items_on_page=100&hhtmFromLabel=chip_filter&hhtmFrom=vacancy_search_list&accept_temporary=false&enable_snippets=false&hhtmSource=vacancy_search_list&hhtmSourceLabel=vacancy_search_list"
     pagination:
       page_parameter: page
       start_page: 0
