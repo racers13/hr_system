@@ -31,3 +31,15 @@ def test_customer_role_with_real_analytics_duties_is_not_blocked_by_role_rule():
                "active_status": "active"}
     _, reasons, _ = evaluate(vacancy, _criteria(), check_format=False)
     assert "customer_manager_without_analytics" not in reasons
+
+
+def test_role_score_downgrades_generic_sales_and_marketing_titles():
+    from src.scoring.score import _role_score
+    assert _role_score("Коммерческий директор в AI-компанию", "рост выручки и продажи") == 35.0
+    assert _role_score("Head of Traffic / EdTech AI", "маркетинг и трафик") == 20.0
+
+
+def test_role_score_prioritizes_analytics_and_ai_project_roles():
+    from src.scoring.score import _role_score
+    assert _role_score("Лид продуктовой аналитики", "аналитика метрик") == 90.0
+    assert _role_score("Project Manager AI-продукта", "управление AI/ML проектом и RAG") == 86.0
