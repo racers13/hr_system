@@ -30,7 +30,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vacancy-html-collection
+  group: hh-daily-catalog
   cancel-in-progress: false
 jobs:
   collect:
