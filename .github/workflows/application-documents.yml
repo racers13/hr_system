@@ -22,7 +22,7 @@ jobs:
       - name: Download vacancy analysis artifact
         uses: actions/download-artifact@v4
         with:
-          name: vacancy-report-1
+          name: hh-finalized-vacancies
           path: input
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
@@ -33,11 +33,11 @@ jobs:
         id: input_check
         shell: bash
         run: |
-          if [ -f input/vacancies.json ] || [ -f input/vacancies.csv ]; then
+          if [ -f input/shortlist.json ] || [ -f input/all_candidates.csv ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "No vacancy-report-1 artifact in upstream run; no scored vacancy dataset is available."
+            echo "No hh-finalized-vacancies artifact in upstream run; no scored shortlist is available."
           fi
 
       - name: Checkout source
