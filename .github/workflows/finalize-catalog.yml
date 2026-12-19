@@ -17,7 +17,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hh-daily-catalog
+  group: hh-registry-write
   cancel-in-progress: false
 jobs:
   finalize:
