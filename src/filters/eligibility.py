@@ -95,6 +95,8 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any], check_format: bo
     ))
 
     title = _plain(vacancy.get("title")).lower().replace("ё", "е")
+    if re.search(r"\\b(?:junior|младш\w*|ученик|стажер|стажёр|intern|trainee)\\b", title):
+        reasons.append("junior_or_training_role")
     sales_role_patterns = (
         r"\bменеджер\w*\s+по\s+продаж",
         r"\bруководител\w*\s+(?:отдела\s+)?продаж",
