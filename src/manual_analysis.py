@@ -52,8 +52,6 @@ def _extract_card_metadata(vacancy: dict) -> dict:
     exp = _header_value(header, r"Опыт работы\s*:?", (
         r"Тип занятости", r"График\s*:", r"Формат работы\s*:", r"Оформление\s*:",
     ))
-    if exp and re.search(r"более\s+6", exp, flags=re.IGNORECASE):
-        exp = "от 7 лет"
     salary = vacancy.get("salary_raw")
     if salary is None:
         salary_text = _header_value(header, r"Уровень дохода", (
@@ -138,10 +136,22 @@ def main() -> None:
             continue
 
         vacancy = {**detail, "url": url}
-        vacancy["title"] = vacancy.get("title") or item["input_title"] or f"Вакансия {vacancy_id}"
+        vacancy["title"] = html_lib.unescape(str(vacancy.get("title") or item["input_title"] or f"Вакансия {vacancy_id}"))
+        vacancy["company"] = html_lib.unescape(str(vacancy.get("company") or ""))
+        vacancy["description"] = html_lib.unescape(str(vacancy.get("description") or ""))
         vacancy.update(_extract_card_metadata(vacancy))
         # Salary and experience are extracted from the card header when JSON-LD is incomplete.
         _, _, meta = evaluate(vacancy, criteria, check_format=False)
+        exp_text = str(vacancy.get("experience_raw") or "")
+        exp_range = re.search(r"(\d+)\s*[-–—]\s*(\d+)", exp_text)
+        exp_more = re.search(r"более\s+(\d+)", exp_text, flags=re.IGNORECASE)
+        exp_from = re.search(r"от\s+(\d+)", exp_text, flags=re.IGNORECASE)
+        if exp_range:
+            meta["experience_min_years"] = int(exp_range.group(1))
+        elif exp_more:
+            meta["experience_min_years"] = int(exp_more.group(1)) + 1
+        elif exp_from:
+            meta["experience_min_years"] = int(exp_from.group(1))
         fmt = _format_from_header(vacancy.get("work_format_raw"))
         meta["work_format"] = fmt
         meta["work_format_evidence"] = "card_header" if fmt else "not_found_in_card"
