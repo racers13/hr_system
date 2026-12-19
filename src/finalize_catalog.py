@@ -42,6 +42,8 @@ def extract_salary(text: str) -> str | None:
         r"(?:от\s*)?\d[\d ]{3,}\s*(?:[-–—]|до)\s*\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)?(?:\s*(?:на руки|до вычета налогов))?",
         r"от\s*\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)?(?:\s*(?:на руки|до вычета налогов))?",
         r"до\s*\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)?(?:\s*(?:на руки|до вычета налогов))?",
+        r"\d[\d ]{3,}\s*(?:₽|руб\.?|рублей)",
+        r"\d[\d ]{3,}",
     )
     salary_label_at_end = re.compile(
         r"(?:зарплат\w*|уровень доход\w*|оклад\w*|вознагражден\w*|salary|income)\s*[:—-]?\s*$",
@@ -54,6 +56,22 @@ def extract_salary(text: str) -> str | None:
             suffix = normalized[match.end():match.end() + 12]
             if salary_label_at_end.search(prefix) or currency_marker.search(match.group(0) + suffix):
                 return match.group(0).strip()
+    return None
+
+
+def normalize_salary_raw(value: Any, text: str) -> Any:
+    if not isinstance(value, str):
+        return value
+    extracted = extract_salary(text)
+    if extracted:
+        return extracted
+    # If the page says income is not specified, never reinterpret unrelated
+    # dates, percentages or numeric identifiers as a salary.
+    if re.search(r"(?:уровень дохода|зарплата|оклад)\s*(?:не указан|не указана|не указано)", text, re.I):
+        return None
+    if re.search(r"(?:₽|руб\.?|рублей|usd|eur|gbp|kzt|byn|\$|€|₸)", value, re.I):
+        return value
+    # A bare number without nearby salary context is not reliable salary data.
     return None
 
 
@@ -150,8 +168,7 @@ def run(config_path: str = "config/settings.yml") -> Path:
         raw_text = str(vacancy.get("html_text") or vacancy.get("description") or "")
         if not vacancy.get("experience_raw"):
             vacancy["experience_raw"] = extract_experience(raw_text)
-        if not vacancy.get("salary_raw"):
-            vacancy["salary_raw"] = extract_salary(raw_text)
+        vacancy["salary_raw"] = normalize_salary_raw(vacancy.get("salary_raw"), raw_text)
         formats = entry.get("search_formats", [])
         source_format = "remote" if "remote" in formats else "hybrid" if "hybrid" in formats else None
         eligible, reasons, meta = evaluate(vacancy, criteria, check_format=True, source_format=source_format)
