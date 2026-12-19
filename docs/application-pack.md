@@ -8,8 +8,8 @@
 
 - GitHub Actions event: `workflow_run`, `types: [completed]`.
 - Продолжать только при `conclusion == success`.
-- Источник — артефакт предыдущего workflow с именем `vacancy-report-1`.
-- Поддерживаемые входы: `vacancies.json` или `vacancies.csv`.
+- Источник — артефакт предыдущего workflow с именем `hh-finalized-vacancies`.
+- Поддерживаемые входы: `shortlist.json` или `all_candidates.csv`.
 - Вакансия обрабатывается только при явном числовом поле оценки в диапазоне 0–100 и значении строго больше 75. Поля: `score`, `match_score`, `fit_score`, `match_percentage`, `overall_score`.
 - Если в артефакте нет оценки или структура неизвестна, вакансия пропускается и причина попадает в отчёт. Модуль не пересчитывает и не угадывает score.
 - Дедупликация по vacancy_id, затем по URL.
@@ -54,7 +54,7 @@
 Запуск локально:
 
 ```bash
-python -m src.document_pack --input path/to/vacancies.json --output-dir application-documents
+python -m src.document_pack --input path/to/shortlist.json --output-dir application-documents
 ```
 
 Для локальной генерации также нужны переменные окружения, перечисленные выше. Тесты парсинга и пороговой фильтрации запускаются через `pytest`.
