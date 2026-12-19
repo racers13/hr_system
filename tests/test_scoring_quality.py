@@ -19,7 +19,7 @@ def test_role_score_downgrades_unrelated_specialist_roles():
     assert _role_score("Ведущий HR-аналитик", "SQL и Power BI") == 20.0
     assert _role_score("Аналитик LTE/5G", "SQL и отчётность") == 25.0
     assert _role_score("Категорийный менеджер-аналитик маркетплейсов", "аналитика") == 45.0
-    assert _role_score("CRM-менеджер", "CRM") == 45.0
+    assert _role_score("CRM-менеджер", "CRM") == 35.0
     assert _role_score("Менеджер продукта (beauty)", "product analytics and metrics") == 65.0
 
 
