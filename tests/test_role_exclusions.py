@@ -35,7 +35,7 @@ def test_customer_role_with_real_analytics_duties_is_not_blocked_by_role_rule():
 
 def test_role_score_downgrades_generic_sales_and_marketing_titles():
     from src.scoring.score import _role_score
-    assert _role_score("Коммерческий директор в AI-компанию", "рост выручки и продажи") == 35.0
+    assert _role_score("Коммерческий директор в AI-компанию", "рост выручки и продажи") == 20.0
     assert _role_score("Head of Traffic / EdTech AI", "маркетинг и трафик") == 20.0
 
 
