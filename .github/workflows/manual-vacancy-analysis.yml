@@ -1,0 +1,44 @@
+name: Manual vacancy URL analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      delay:
+        description: "Delay between HH requests (seconds)"
+        required: false
+        default: "3"
+  push:
+    paths:
+      - "src/manual_analysis.py"
+      - "data/manual_urls.txt"
+      - ".github/workflows/manual-vacancy-analysis.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-vacancy-analysis
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run manual URL analysis (no filtering)
+        run: python -m src.manual_analysis --input data/manual_urls.txt --delay "${{ inputs.delay || '3' }}"
+      - name: Upload full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: manual-vacancy-analysis-${{ github.run_number }}
+          path: data/manual_runs/
+          if-no-files-found: warn
+          retention-days: 30
