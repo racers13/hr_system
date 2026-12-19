@@ -56,6 +56,17 @@ def _csv_value(value: Any) -> Any:
     return value
 
 
+
+def _cached_detail(entry: dict[str, Any]) -> dict[str, Any] | None:
+    detail = entry.get("detail")
+    if not isinstance(detail, dict):
+        return None
+    if not (detail.get("title") or detail.get("description")):
+        return None
+    return dict(detail)
+
+
+
 def run(config_path: str = "config/settings.yml") -> Path:
     settings = read_yaml(config_path)
     criteria = read_yaml(settings["criteria_file"])
@@ -78,6 +89,7 @@ def run(config_path: str = "config/settings.yml") -> Path:
         "mode": "finalize_and_score",
         "candidates": len(candidates),
         "details_refetched": 0,
+        "details_cached": 0,
         "detail_errors": [],
         "eligible": 0,
         "primary": 0,
@@ -93,11 +105,18 @@ def run(config_path: str = "config/settings.yml") -> Path:
         url = entry.get("url") or f"https://hh.ru/vacancy/{vid}"
         fetched = client.get(url, delay=3.0)
         if fetched.error or fetched.blocked or fetched.status_code is None:
-            entry["status"] = "detail_pending"
             stats["detail_errors"].append({"vacancy_id": vid, "url": url, "error": fetched.error or "blocked"})
-            continue
-
-        vacancy = parse_detail(fetched.html, url)
+            vacancy = _cached_detail(entry)
+            if vacancy is None:
+                entry["status"] = "detail_pending"
+                continue
+            vacancy["detail_source"] = "cached"
+            stats["details_cached"] += 1
+        else:
+            vacancy = parse_detail(fetched.html, url)
+            vacancy["detail_source"] = "live"
+            entry["detail"] = vacancy
+            stats["details_refetched"] += 1
         vacancy["vacancy_id"] = vid
         vacancy["search_formats"] = entry.get("search_formats", [])
         vacancy["title_match_reasons"] = entry.get("title_match_reasons", [])
@@ -138,7 +157,6 @@ def run(config_path: str = "config/settings.yml") -> Path:
         entry["status"] = "detail_fetched"
         entry["last_finalized_at"] = stamp.isoformat()
         all_rows.append(vacancy)
-        stats["details_refetched"] += 1
 
     all_rows.sort(key=lambda x: (x.get("score", 0), x.get("title", "")), reverse=True)
     shortlist = [x for x in all_rows if x.get("mandatory_pass") and x.get("recommendation") in {"primary", "secondary"}]
