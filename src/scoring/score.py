@@ -300,7 +300,7 @@ def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: d
         "промышленную эксплуатацию", "ml в продакшн", "ml в production",
     ))
     requires_extended_ml_experience = bool(re.search(
-        r"(?:5\\+ лет в ml|5\\+ лет в ии|5 лет в ml|5 лет в ии)",
+        r"(?:5\+ лет в ml|5\+ лет в ии|5 лет в ml|5 лет в ии)",
         text,
     ))
     if ai_leadership_role and (requires_large_ai_team or requires_production_ml or requires_extended_ml_experience):
