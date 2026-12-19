@@ -41,6 +41,8 @@ def merge(registry_path: Path, artifact_dirs: list[Path]) -> dict[str, Any]:
                     "url": row.get("url"),
                     "first_seen_at": fetched_at,
                 })
+                if entry.get("status") == "title_rejected":
+                    continue
                 existing_time = _parse_time(entry.get("detail_fetched_at"))
                 if entry.get("detail") and existing_time >= artifact_time:
                     continue
