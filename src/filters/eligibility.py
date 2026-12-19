@@ -85,6 +85,26 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any], check_format: bo
         "title", "description", "location_raw", "experience_raw", "salary_raw",
         "geo_constraints", "work_format_raw", "country_raw",
     ))
+
+    title = _plain(vacancy.get("title")).lower().replace("ё", "е")
+    sales_role_patterns = (
+        r"\bменеджер\w*\s+по\s+продаж",
+        r"\bруководител\w*\s+(?:отдела\s+)?продаж",
+        r"\bрегиональн\w*\s+менеджер\w*\s+по\s+продаж",
+        r"\bдиректор\w*\s+по\s+продаж",
+        r"\bhead\s+of\s+sales\b",
+        r"\bsales\s+(?:manager|director)\b",
+    )
+    if any(re.search(pattern, title) for pattern in sales_role_patterns):
+        reasons.append("sales_role_forbidden")
+    elif re.search(r"\bменеджер\w*\s+по\s+работе\s+с\s+клиент", title):
+        analytical_duties = (
+            "аналитик", "аналитика", "analytics", "data", "sql", "bi ",
+            "отчетност", "отчётност", "ценообраз", "pricing", "прогноз",
+            "маржин", "выручк", "customer analytics", "crm analytics",
+        )
+        if not any(term in body.lower() for term in analytical_duties):
+            reasons.append("customer_manager_without_analytics")
     salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
     floor = int(candidate.get("salary_floor_rub", 180000))
     if salary_min is None and salary_max is not None:
