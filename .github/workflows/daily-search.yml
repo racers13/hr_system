@@ -1,14 +1,5 @@
 name: Vacancy HTML collection
 on:
-  push:
-    branches: [main]
-    paths:
-      - "src/main.py"
-      - "src/collectors/**"
-      - "src/parsers/**"
-      - "src/storage/**"
-      - "config/sources.yml"
-      - "config/settings.yml"
   workflow_dispatch:
     inputs:
       source:
