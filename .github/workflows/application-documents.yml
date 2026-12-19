@@ -2,7 +2,7 @@ name: Prepare application documents
 
 on:
   workflow_run:
-    workflows: ["*"]
+    workflows: ["Daily HH catalogue and title-first discovery"]
     types: [completed]
 
 permissions:
@@ -37,14 +37,14 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "No vacancy-report-1 artifact in upstream run; this run is not a scored vacancy-analysis run."
+            echo "No vacancy-report-1 artifact in upstream run; no scored vacancy dataset is available."
           fi
 
       - name: Checkout source
         if: steps.input_check.outputs.available == 'true'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_branch }}
+          ref: main
 
       - name: Set up Python
         if: steps.input_check.outputs.available == 'true'
@@ -55,6 +55,10 @@ jobs:
       - name: Install dependencies
         if: steps.input_check.outputs.available == 'true'
         run: pip install -r requirements.txt
+
+      - name: Run document module tests
+        if: steps.input_check.outputs.available == 'true'
+        run: pytest -q tests/test_document_pack.py
 
       - name: Select input file
         if: steps.input_check.outputs.available == 'true'
