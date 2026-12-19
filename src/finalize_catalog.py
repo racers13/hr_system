@@ -60,11 +60,16 @@ def extract_salary(text: str) -> str | None:
 
 
 def normalize_salary_raw(value: Any, text: str) -> Any:
-    if not isinstance(value, str):
+    # Preserve structured salary objects (including explicit non-RUB currency).
+    if isinstance(value, dict):
         return value
     extracted = extract_salary(text)
     if extracted:
         return extracted
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        return value
     # If the page says income is not specified, never reinterpret unrelated
     # dates, percentages or numeric identifiers as a salary.
     if re.search(r"(?:уровень дохода|зарплата|оклад)\s*(?:не указан|не указана|не указано)", text, re.I):
