@@ -18,8 +18,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: vacancy-html-collection
-  cancel-in-progress: true
+  group: hh-registry-write
+  cancel-in-progress: false
 jobs:
   catalogue:
     runs-on: ubuntu-latest
