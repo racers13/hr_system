@@ -63,64 +63,6 @@ _ROLE_CONTEXT = ("data", "аналит", "ai", "ии", "pricing", "ценооб�
 _ENGINEERING = ("data engineer", "data scientist", "ml engineer", "ml-разработ", "разработчик", "developer", "инженер")
 
 
-def _role_score(title: str, text: str) -> float:
-    title = _norm(title)
-    text = _norm(text)
-    # First reject job families that are outside the candidate's target roles.
-    if _has(title, ("soc analyst", "аналитик soc", "qa engineer", "qa lead", "quality assurance",
-                    "developer", "разработчик", "инженер", "devops", "system administrator",
-                    "системный администратор", "tech lead", "технический директор разработки")):
-        return 15.0
-    if _has(title, ("маркетолог", "marketing manager", "head of marketing", "seo", "smm",
-                    "traffic manager", "head of traffic", "контент-продюсер", "бренд-директор",
-                    "affiliate manager", "media buyer", "performance marketer")) and not _has(
-            title, ("marketing analyst", "маркетинговый аналитик", "аналитик маркетинга")):
-        return 20.0
-    if _has(title, ("коммерческий директор", "commercial director", "директор по продажам")):
-        return 35.0
-
-    if _has(title, ("аналитик 1с", "аналитик-консультант 1с", "ведущий аналитик 1с")):
-        return 55.0
-    if _has(title, ("системный аналитик", "system analyst")):
-        return 68.0
-    if _has(title, ("аналитик", "analyst", "analytics", "аналитика", "data analyst",
-                    "business analyst", "bi analyst", "product analyst", "pricing analyst")):
-        if _has(title, ("младший", "junior", "ученик", "стажер", "стажёр")):
-            return 45.0
-        if _has(title, ("senior", "ведущий", "главный", "lead", "лид", "старший")):
-            return 90.0
-        return 84.0
-
-    project_role = _has(title, ("project manager", "project lead", "руководитель проектов",
-                                "руководитель проект", "менеджер проектов", "it project manager",
-                                "программный менеджер"))
-    project_context = _has(text[:5000], ("ai/ml", "ai project", "ai-продукт", "llm", "rag",
-                                         "ocr", "автоматизац", "аналитик данных", "data analytics",
-                                         "цифровая трансформац", "crm analytics", "pricing",
-                                         "bi-аналит", "аналитическ платформ"))
-    if project_role:
-        return 86.0 if project_context else 62.0
-
-    product_role = _has(title, ("product manager", "менеджер продукта", "product owner",
-                                "владелец продукта", "руководитель продукта"))
-    product_context = _has(text[:5000], ("product analytics", "продуктовая аналитика",
-                                         "метрики продукта", "a/b-тест", "юнит-эконом",
-                                         "ценообраз", "pricing", "ai-продукт", "llm",
-                                         "автоматизац", "data product"))
-    if product_role:
-        return 86.0 if product_context else 62.0
-
-    if _has(title, ("head of ai", "руководитель ai", "дирекция по искусственному интеллекту",
-                    "head of data", "head of analytics", "руководитель аналитики",
-                    "bi lead", "руководитель bi", "руководитель автоматизации",
-                    "digital transformation", "цифровая трансформация")):
-        return 88.0
-
-    if _has(title, ("руководитель", "директор", "head of", "lead", "chief", "vp", "менеджер")):
-        return 35.0
-    return 20.0
-
-
 def _extract_requirements_section(description: str) -> str:
     source = _norm(description)
     starts = (
@@ -163,7 +105,7 @@ def _hard_skills_score(requirements_text: str) -> tuple[float, list[str], list[s
 
 
 def _domain_score(text: str) -> float:
-    # Industry fit is separate from cross-functional skills such as AI, CRM or analytics.
+    # Industry fit is inferred from employer/title and opening context, not footer noise.
     if _has(text, ("маркетплейс", "marketplace", "wildberries", "ozon", "e-commerce", "ecommerce", "seller account", "товарный аналитик")):
         return 40.0
     if _has(text, ("lte", "5g", "telecom", "телеком", "радиодоступ", "сотовой связи", "мобильная сеть", "radio access")):
@@ -176,17 +118,25 @@ def _domain_score(text: str) -> float:
         return 45.0
     if _has(text, ("adtech", "advertising", "рекламн", "performance marketing", "affiliate", "traffic acquisition", "маркетингов агентств")):
         return 40.0
-    if _has(text, ("gaming", "игров", "igaming", "mobile games")):
+    if _has(text, ("gaming", "игров", "igaming", "mobile games", "xsolla")):
         return 30.0
     if _has(text, ("construction", "строительств", "real estate", "недвижим", "архитектур")):
         return 45.0
-    if _has(text, ("horeca", "ресторан", "общественн питан", "гостиниц", "food service", "hotel")):
+    if _has(text, ("horeca", "ресторан", "общественн питан", "гостиниц", "food service", "hotel", "пищев", "продуктов питания", "food production", "food manufacturing", "beverage")):
         return 95.0
-    if _has(text, ("steel", "металлург", "металлопрокат", "производств", "manufacturing", "industrial", "промышленн", "логистик", "склад", "supply chain", "дистрибуц")):
+    if _has(text, ("steel", "металлург", "металлопрокат", "евраз", "evraz", "элга", "производств", "manufacturing", "industrial", "промышленн", "mining", "горнодобыва")):
         return 85.0
-    if _has(text, ("erp", "sap", "enterprise software", "b2b saas", "business software", "it product", "software", "digital platform")):
+    if _has(text, ("логистик", "склад", "supply chain", "warehouse", "terminal", "транспортн", "доставка", "distribution")):
         return 75.0
-    if _has(text, ("data analytics", "business intelligence", "product analytics", "ai product", "llm", "аналитик данных", "bi")):
+    if _has(text, ("traveltech", "travel tech", "hospitality tech", "туризм", "travel platform")):
+        return 75.0
+    if _has(text, ("retail", "ритейл", "торговая сеть", "розничная сеть", "electronics", "электроник", "бытовая техника", "consumer electronics", "fmcg")):
+        return 60.0
+    if _has(text, ("cybersecurity", "кибербезопасн", "информационная безопасность", "security vendor")):
+        return 50.0
+    if _has(text, ("erp", "sap", "enterprise software", "b2b saas", "business software", "it product", "software", "digital platform", "it company", "it-компания")):
+        return 75.0
+    if _has(text, ("data analytics", "business intelligence", "product analytics", "ai product", "llm", "аналитик данных", "bi", "social network", "социальная сеть")):
         return 65.0
     if _has(text, ("education", "образован", "edtech", "онлайн-школ")):
         return 55.0
@@ -201,7 +151,9 @@ def _role_score(title: str, text: str) -> float:
                     "developer", "разработчик", "engineer", "инженер", "devops", "system administrator",
                     "системный администратор", "tech lead", "технический директор разработки",
                     "full stack", "fullstack", "data engineer", "ml engineer", "software engineer")):
-        return 15.0
+        return 0.0
+    if _has(title, ("data scientist", "data science", "senior data scientist")):
+        return 10.0
     if _has(title, ("маркетолог", "marketing manager", "head of marketing", "seo", "smm",
                     "traffic manager", "head of traffic", "контент-продюсер", "бренд-директор",
                     "affiliate manager", "media buyer", "performance marketer")) and not _has(
@@ -209,7 +161,7 @@ def _role_score(title: str, text: str) -> float:
         return 20.0
     if _has(title, ("hr analyst", "hr-аналитик", "hr аналитик", "ведущий hr-аналитик",
                     "аналитик персонала", "people analyst")):
-        return 30.0
+        return 20.0
     if _has(title, ("lte", "5g", "telecom analyst", "аналитик связи", "аналитик телеком")):
         return 25.0
     if _has(title, ("категорийный менеджер", "marketplace analyst", "аналитик маркетплейсов",
@@ -217,9 +169,12 @@ def _role_score(title: str, text: str) -> float:
         return 45.0
     if _has(title, ("crm-менеджер", "crm менеджер", "crm manager")) and not _has(
             title, ("аналитик", "analyst", "analytics")):
-        return 45.0
-    if _has(title, ("коммерческий директор", "commercial director", "директор по продажам")):
         return 35.0
+    if _has(title, ("коммерческий директор", "commercial director", "директор по продажам")):
+        return 20.0
+    if _has(title, ("it manager", "руководитель отдела информационных технологий", "head of it")) and not _has(
+            title, ("data", "analytics", "ai", "automation", "аналит", "автоматизац")):
+        return 15.0
     if _has(title, ("аналитик 1с", "аналитик-консультант 1с", "ведущий аналитик 1с")):
         return 55.0
     if _has(title, ("системный аналитик", "system analyst")):
@@ -306,10 +261,35 @@ def score(vacancy: dict[str, Any], criteria: dict[str, Any], eligibility_meta: d
     description_text = _norm(vacancy.get("html_text") or vacancy.get("description") or "")
     requirements_text = _extract_requirements_section(description_text)
     hard_points, matched, gaps, required = _hard_skills_score(requirements_text)
+    domain_context = _norm(" ".join([
+        str(vacancy.get("title") or ""),
+        str(vacancy.get("company") or ""),
+        str(vacancy.get("industry") or ""),
+        str(vacancy.get("category") or ""),
+        str(vacancy.get("description") or vacancy.get("html_text") or "")[:1200],
+    ]))
+    role_points = _role_score(title, text)
+    if _has(title, ("data scientist", "data science", "senior data scientist")):
+        hard_points = min(hard_points, 40.0)
+    if _has(title, ("engineer", "инженер", "developer", "разработчик", "data engineer", "ml engineer")):
+        hard_points = min(hard_points, 30.0)
+        role_points = 0.0
+    if _has(title, ("коммерческий директор", "commercial director", "директор по продажам")):
+        hard_points = min(hard_points, 45.0)
+        role_points = min(role_points, 20.0)
+    if _has(title, ("it manager", "руководитель отдела информационных технологий", "head of it")) and not _has(
+            title, ("data", "analytics", "ai", "automation", "аналит", "автоматизац")):
+        hard_points = min(hard_points, 45.0)
+        role_points = min(role_points, 15.0)
+    if _has(title, ("crm-менеджер", "crm менеджер", "crm manager")) and not _has(
+            title, ("аналитик", "analyst", "analytics")):
+        hard_points = min(hard_points, 50.0)
+        role_points = min(role_points, 35.0)
+
     blocks = {
         "hard_skills": hard_points,
-        "domain": _domain_score(text),
-        "role_level": _role_score(title, text),
+        "domain": _domain_score(domain_context),
+        "role_level": role_points,
         "management": _management_score(title, text),
         "salary": salary_points,
         "format_conditions": 100.0 if eligibility_meta.get("work_format") in ("remote", "hybrid") else 0.0,
