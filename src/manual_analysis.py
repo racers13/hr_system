@@ -36,13 +36,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Manual vacancy URL analysis; no vacancy is filtered out.")
     ap.add_argument("--input", default="data/manual_urls.txt")
     ap.add_argument("--config", default="config/settings.yml")
-    ap.add_argument("--delay", type=float, default=3.0)
+    ap.add_argument("--delay", type=float, default=0.5)
     args = ap.parse_args()
 
     settings = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     criteria = yaml.safe_load(Path(settings["criteria_file"]).read_text(encoding="utf-8"))
     inputs = load_inputs(Path(args.input))
-    client = HtmlClient(settings["user_agent"], settings.get("timeout_seconds", 20), settings.get("max_retries", 1))
+    client = HtmlClient(settings["user_agent"], min(int(settings.get("timeout_seconds", 20)), 8), 0)
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out_dir = Path("data/manual_runs") / stamp
