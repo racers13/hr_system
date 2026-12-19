@@ -47,6 +47,14 @@ def parse_salary_rub(value: Any) -> tuple[int | None, int | None]:
     return min(nums), max(nums) if len(nums) > 1 else min(nums)
 
 
+def _has_non_rub_salary_currency(value: Any) -> bool:
+    if isinstance(value, dict):
+        currency = str(value.get("currency") or value.get("currencyCode") or "").upper()
+        return bool(currency and currency not in {"RUR", "RUB"})
+    text = _plain(value).lower().replace(chr(160), " ")
+    return bool(re.search(r"\\b(?:usd|eur|gbp|kzt|byn|gel|pln|aed|cny|try)\\b|[€$₸]", text))
+
+
 def classify_format(text: str) -> str | None:
     low = text.lower().replace("ё", "е")
     if any(x in low for x in ("удален", "дистанцион", "remote", "work from home", "wfh")):
@@ -105,7 +113,10 @@ def evaluate(vacancy: dict[str, Any], criteria: dict[str, Any], check_format: bo
         )
         if not any(term in body.lower() for term in analytical_duties):
             reasons.append("customer_manager_without_analytics")
-    salary_min, salary_max = parse_salary_rub(vacancy.get("salary_raw"))
+    salary_raw = vacancy.get("salary_raw")
+    salary_min, salary_max = parse_salary_rub(salary_raw)
+    if _has_non_rub_salary_currency(salary_raw):
+        reasons.append("salary_currency_not_rub")
     floor = int(candidate.get("salary_floor_rub", 180000))
     if salary_min is None and salary_max is not None:
         if salary_max < floor:
