@@ -33,18 +33,32 @@ jobs:
         run: pip install -r requirements.txt
       - name: Download listings, compare IDs and process new matching titles
         run: python -m src.catalog_pipeline --config config/settings.yml --max-pages "${{ inputs.max_pages || '30' }}"
-      - name: Persist permanent vacancy ID registry
+      - name: Persist catalogue state without losing concurrent updates
         if: always()
         run: |
           if [ -f data/catalog/registry.json ]; then
+            cp data/catalog/registry.json /tmp/registry-generated.json
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f data/catalog/registry.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update permanent vacancy ID catalogue [skip ci]"
-              git pull --rebase origin main
-              git push
-            fi
+            for attempt in 1 2 3; do
+              git fetch origin main
+              git reset --hard origin/main
+              python -m src.merge_registry --generated /tmp/registry-generated.json --target data/catalog/registry.json
+              git add -f data/catalog/registry.json
+              if git diff --cached --quiet; then
+                echo "Registry already up to date"
+                exit 0
+              fi
+              git commit -m "Persist merged vacancy registry [skip ci]"
+              if git push origin HEAD:main; then
+                echo "Registry persisted successfully"
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying against latest main"
+              sleep $((attempt * 3))
+            done
+            echo "Could not persist registry after 3 attempts"
+            exit 1
           fi
       - name: Upload raw listing HTML and results
         if: always()
