@@ -35,6 +35,47 @@ jobs:
         run: pytest -q
       - name: Re-fetch, normalize, evaluate and score existing candidates
         run: python -m src.finalize_catalog --config config/settings.yml
+      - name: Validate finalized output and write readiness manifest
+        env:
+          PIPELINE_RUN_ID: ${{ github.run_id }}
+          PIPELINE_RUN_NUMBER: ${{ github.run_number }}
+          PIPELINE_RUN_ATTEMPT: ${{ github.run_attempt }}
+          PIPELINE_SHA: ${{ github.sha }}
+          PIPELINE_EVENT: ${{ github.event_name }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          roots = sorted(Path("data/catalog/runs").glob("*_finalized"), key=lambda p: p.name)
+          if not roots:
+              raise SystemExit("No finalized output directory found")
+          root = roots[-1]
+          required = ["shortlist.json", "all_candidates.csv", "run_stats.json"]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f"Finalized output is incomplete: {missing}")
+          stats = json.loads((root / "run_stats.json").read_text(encoding="utf-8"))
+          shortlist = json.loads((root / "shortlist.json").read_text(encoding="utf-8"))
+          manifest = {
+              "status": "success",
+              "workflow": "Finalize and score vacancy catalogue",
+              "run_id": os.environ["PIPELINE_RUN_ID"],
+              "run_number": os.environ["PIPELINE_RUN_NUMBER"],
+              "run_attempt": os.environ["PIPELINE_RUN_ATTEMPT"],
+              "head_sha": os.environ["PIPELINE_SHA"],
+              "event": os.environ["PIPELINE_EVENT"],
+              "upstream_catalogue_run_id": os.environ.get("UPSTREAM_RUN_ID") or None,
+              "completed_at": stats.get("completed_at"),
+              "output_directory": str(root),
+              "candidate_count": len(list(csv_rows for csv_rows in [])),
+              "shortlist_count": len(shortlist),
+              "files": required + ["all_candidates.json", "shortlist.csv"]
+          }
+          manifest["candidate_count"] = sum(1 for _ in (root / "all_candidates.csv").open(encoding="utf-8-sig")) - 1
+          (root / "pipeline-ready.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
       - name: Persist catalogue state without losing concurrent updates
         if: always()
         run: |
@@ -63,10 +104,10 @@ jobs:
             exit 1
           fi
       - name: Upload final vacancy reports
-        if: always()
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: hh-finalized-vacancies
           path: data/catalog/runs/*_finalized/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
