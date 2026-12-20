@@ -143,14 +143,14 @@ jobs:
           message["To"] = recipient
           message["Subject"] = f"TASK2_COMPLETED | HR pipeline | run {run_id}"
           message.set_content(
-              "TASK2_COMPLETED\\n"
-              "status=success\\n"
-              f"finalize_run_id={run_id}\\n"
-              f"catalogue_run_id={upstream_id}\\n"
-              f"repository={os.environ.get('GITHUB_REPOSITORY', 'racers13/hr_system')}\\n"
-              f"run_url={run_url}\\n"
-              "artifact_name=hh-finalized-vacancies\\n"
-              "manifest=data/catalog/runs/*_finalized/pipeline-ready.json\\n"
+              "TASK2_COMPLETED\n"
+              "status=success\n"
+              f"finalize_run_id={run_id}\n"
+              f"catalogue_run_id={upstream_id}\n"
+              f"repository={os.environ.get('GITHUB_REPOSITORY', 'racers13/hr_system')}\n"
+              f"run_url={run_url}\n"
+              "artifact_name=hh-finalized-vacancies\n"
+              "manifest=data/catalog/runs/*_finalized/pipeline-ready.json\n"
               "This message is a machine-readable completion notification. "
               "It does not itself trigger a ChatGPT automation."
           )
