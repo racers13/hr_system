@@ -111,3 +111,51 @@ jobs:
           path: data/catalog/runs/*_finalized/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Send Gmail completion notification
+        if: success() && github.event_name == 'workflow_run'
+        env:
+          GMAIL_SMTP_USER: ${{ secrets.GMAIL_SMTP_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_NOTIFY_TO: i@racers14.ru
+          PIPELINE_RUN_ID: ${{ github.run_id }}
+          PIPELINE_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+
+          user = os.environ.get("GMAIL_SMTP_USER", "").strip()
+          password = os.environ.get("GMAIL_APP_PASSWORD", "").replace(" ", "")
+          if not user or not password:
+              print("Gmail notification skipped: configure GMAIL_SMTP_USER and GMAIL_APP_PASSWORD repository secrets.")
+              raise SystemExit(0)
+
+          run_id = os.environ["PIPELINE_RUN_ID"]
+          upstream_id = os.environ.get("UPSTREAM_RUN_ID", "")
+          run_url = os.environ["PIPELINE_RUN_URL"]
+          recipient = os.environ["GMAIL_NOTIFY_TO"]
+
+          message = EmailMessage()
+          message["From"] = user
+          message["To"] = recipient
+          message["Subject"] = f"TASK2_COMPLETED | HR pipeline | run {run_id}"
+          message.set_content(
+              "TASK2_COMPLETED\\n"
+              "status=success\\n"
+              f"finalize_run_id={run_id}\\n"
+              f"catalogue_run_id={upstream_id}\\n"
+              f"repository={os.environ.get('GITHUB_REPOSITORY', 'racers13/hr_system')}\\n"
+              f"run_url={run_url}\\n"
+              "artifact_name=hh-finalized-vacancies\\n"
+              "manifest=data/catalog/runs/*_finalized/pipeline-ready.json\\n"
+              "This message is a machine-readable completion notification. "
+              "It does not itself trigger a ChatGPT automation."
+          )
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+              smtp.login(user, password)
+              smtp.send_message(message)
+          print(f"Gmail completion notification sent for finalize run {run_id}.")
+          PY
