@@ -22,11 +22,21 @@ The daily catalogue is scheduled for **00:30 Moscow (UTC+3)**. GitHub may delay 
 
 ## Resume tailoring and email
 
-Resume tailoring is handled separately by the scheduled ChatGPT task **Адаптация резюме hh.ru**, targeted for 01:30 Moscow. It reads the latest successful finalized GitHub artifact (Gmail is a fallback), selects only vacancies with a confirmed score strictly above 75%, creates tailored Markdown resumes and cover letters, and sends them to the configured recipient through the connected Gmail account.
+Resume tailoring and final email delivery remain separate ChatGPT tasks:
+- **Адаптация резюме hh.ru** creates tailored Markdown resumes, cover letters, and one Gmail draft.
+- **Проверка и отправка резюме** validates that draft and sends it only when every check passes.
 
-No OpenAI API key, Gmail App Password, SMTP configuration, or related GitHub Actions secrets are required for this ChatGPT-based process.
+The finalized GitHub artifact remains the authoritative source. After a successful scheduled catalogue finalization, the workflow now attempts to send a machine-readable Gmail notification with subject prefix `TASK2_COMPLETED`, the finalize run ID, upstream catalogue run ID, workflow URL, and artifact name.
 
-The legacy GitHub application-documents workflow is manual-only and is not triggered by vacancy workflows. Its previous SMTP/API-based generator is not part of the active daily process. See [docs/application-pack.md](docs/application-pack.md).
+To enable the notification, add these repository Actions secrets:
+- `GMAIL_SMTP_USER`: the Gmail account used as the sender.
+- `GMAIL_APP_PASSWORD`: an app password for that account (not the normal account password).
+
+The notification is sent to `i@racers14.ru`. If either secret is missing, the workflow logs a clear skip message and does not fail finalization.
+
+**Important limitation:** this email is a notification and data handoff, not a native ChatGPT Automation trigger. The currently available automation integration cannot subscribe to this Gmail event and start the existing ChatGPT tasks immediately. Their existing schedules remain the fallback until a supported event-to-automation bridge is configured. Do not treat receipt of the email as proof that task 3 or task 4 has started.
+
+The legacy GitHub application-documents workflow remains manual-only. See [docs/application-pack.md](docs/application-pack.md) and [docs/gmail-notifications.md](docs/gmail-notifications.md).
 
 ## Run locally
 
